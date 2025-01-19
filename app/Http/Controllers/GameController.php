@@ -6,7 +6,7 @@ use App\Models\Game;
 use App\Models\Team;
 use Illuminate\Http\Request;
 use App\Models\Category;
-use App\Http\Requests\Storeteam;
+use App\Http\Requests\StoreTeam;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
 
