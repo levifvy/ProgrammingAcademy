@@ -42,7 +42,7 @@ class GameController extends Controller
         Game::create($validated);
 
         return redirect()->route('games.index')
-            ->with('success', 'Competición ML creada correctamente.');
+            ->with('success', __('Competición ML creada correctamente.'));
     }
 
     public function show(Game $game)
@@ -76,7 +76,7 @@ class GameController extends Controller
         $game->update($validated);
 
         return redirect()->route('games.index')
-            ->with('success', 'Competición ML actualizada correctamente.');
+            ->with('success', __('Competición ML actualizada correctamente.'));
     }
 
     public function destroy(Game $game)
@@ -84,6 +84,6 @@ class GameController extends Controller
         $game->delete();
 
         return redirect()->route('games.index')
-            ->with('success', 'Competición eliminada correctamente.');
+            ->with('success', __('Competición eliminada correctamente.'));
     }
 }

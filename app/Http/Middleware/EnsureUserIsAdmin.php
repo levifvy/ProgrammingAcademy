@@ -15,7 +15,7 @@ class EnsureUserIsAdmin
         }
 
         if (! $request->user()->isAdmin()) {
-            abort(403, 'Acceso restringido: esta funcionalidad es exclusiva para administradores.');
+            abort(403, __('Acceso restringido: esta funcionalidad es exclusiva para administradores.'));
         }
 
         return $next($request);

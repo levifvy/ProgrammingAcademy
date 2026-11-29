@@ -67,7 +67,7 @@ class User extends Authenticatable
 
     public function roleLabel(): string
     {
-        return $this->isAdmin() ? 'Administrador' : 'Usuario común';
+        return $this->isAdmin() ? __('Administrador') : __('Usuario común');
     }
 
     public function enrollments(): HasMany

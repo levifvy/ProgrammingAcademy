@@ -41,6 +41,6 @@ class ResultController extends Controller
         $result->update($validated);
 
         return redirect()->route('results.index')
-            ->with('success', 'Métricas de ranking actualizadas.');
+            ->with('success', __('Métricas de ranking actualizadas.'));
     }
 }

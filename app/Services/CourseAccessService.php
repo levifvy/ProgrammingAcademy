@@ -50,7 +50,7 @@ class CourseAccessService
         }
 
         if ($user->isAdmin()) {
-            return 'Acceso Administrador';
+            return __('Acceso Administrador');
         }
 
         $globalPayment = $this->userSucceededPaymentsQuery($user)
@@ -61,12 +61,12 @@ class CourseAccessService
 
         if ($globalPayment) {
             return $globalPayment->plan === 'annual'
-                ? 'Plan Pro Anual Activo'
-                : 'Plan Pro Mensual Activo';
+                ? __('Plan Pro Anual Activo')
+                : __('Plan Pro Mensual Activo');
         }
 
         if ($course && $this->hasSingleCoursePayment($user, $course)) {
-            return 'Curso Adquirido';
+            return __('Curso Adquirido');
         }
 
         return null;

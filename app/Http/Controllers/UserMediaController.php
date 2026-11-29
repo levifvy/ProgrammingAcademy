@@ -28,7 +28,7 @@ class UserMediaController extends Controller
 
         return redirect()
             ->route('dashboard')
-            ->with('success', 'Foto de perfil actualizada correctamente.');
+            ->with('success', __('Foto de perfil actualizada correctamente.'));
     }
 
     public function destroyAvatar(Request $request): RedirectResponse
@@ -40,7 +40,7 @@ class UserMediaController extends Controller
 
         return redirect()
             ->route('dashboard')
-            ->with('success', 'Foto de perfil eliminada correctamente.');
+            ->with('success', __('Foto de perfil eliminada correctamente.'));
     }
 
     public function storeImage(Request $request): RedirectResponse
@@ -57,7 +57,7 @@ class UserMediaController extends Controller
 
         $rawTitle = trim((string) ($validated['title'] ?? ''));
         $originalName = $file->getClientOriginalName();
-        $fallbackTitle = pathinfo($originalName, PATHINFO_FILENAME) ?: 'Imagen personal';
+        $fallbackTitle = pathinfo($originalName, PATHINFO_FILENAME) ?: __('Imagen personal');
 
         $userImage = UserImage::create([
             'user_id' => $user->id,
@@ -76,7 +76,7 @@ class UserMediaController extends Controller
 
         return redirect()
             ->route('dashboard')
-            ->with('success', 'Imagen subida correctamente a tu galería personal.');
+            ->with('success', __('Imagen subida correctamente a tu galería personal.'));
     }
 
     public function setAsAvatar(Request $request, UserImage $userImage): RedirectResponse
@@ -89,7 +89,7 @@ class UserMediaController extends Controller
 
         return redirect()
             ->route('dashboard')
-            ->with('success', 'Imagen establecida como tu foto de perfil.');
+            ->with('success', __('Imagen establecida como tu foto de perfil.'));
     }
 
     public function destroyImage(Request $request, UserImage $userImage): RedirectResponse
@@ -106,7 +106,7 @@ class UserMediaController extends Controller
 
         return redirect()
             ->route('dashboard')
-            ->with('success', 'Imagen eliminada de tu galería.');
+            ->with('success', __('Imagen eliminada de tu galería.'));
     }
 
     private function deleteLocalAvatarIfPresent(User $user): void

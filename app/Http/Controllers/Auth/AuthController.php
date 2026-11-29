@@ -36,7 +36,7 @@ class AuthController extends Controller
             $seconds = RateLimiter::availableIn($throttleKey);
 
             throw ValidationException::withMessages([
-                'email' => "Demasiados intentos fallidos. Intenta de nuevo en {$seconds} segundos.",
+                'email' => __('Demasiados intentos fallidos. Intenta de nuevo en :seconds segundos.', ['seconds' => $seconds]),
             ]);
         }
 
@@ -44,7 +44,7 @@ class AuthController extends Controller
             RateLimiter::hit($throttleKey, 60);
 
             throw ValidationException::withMessages([
-                'email' => 'Las credenciales no coinciden con nuestros registros.',
+                'email' => __('Las credenciales no coinciden con nuestros registros.'),
             ]);
         }
 
@@ -52,7 +52,7 @@ class AuthController extends Controller
         $request->session()->regenerate();
 
         return redirect()->intended(route('dashboard'))
-            ->with('success', '¡Bienvenido de nuevo a Tensor Academy!');
+            ->with('success', __('¡Bienvenido de nuevo a Tensor Academy!'));
     }
 
     public function showRegister(): View
@@ -82,7 +82,7 @@ class AuthController extends Controller
         $request->session()->regenerate();
 
         return redirect()->route('dashboard')
-            ->with('success', 'Cuenta creada correctamente. ¡Bienvenido a Tensor Academy!');
+            ->with('success', __('Cuenta creada correctamente. ¡Bienvenido a Tensor Academy!'));
     }
 
     public function logout(Request $request): RedirectResponse
@@ -93,7 +93,7 @@ class AuthController extends Controller
         $request->session()->regenerateToken();
 
         return redirect()->route('home')
-            ->with('success', 'Has cerrado sesión correctamente.');
+            ->with('success', __('Has cerrado sesión correctamente.'));
     }
 
     public function updatePassword(Request $request): RedirectResponse
@@ -115,6 +115,6 @@ class AuthController extends Controller
         ]);
 
         return redirect()->route('dashboard')
-            ->with('success', 'Contraseña de seguridad actualizada correctamente.');
+            ->with('success', __('Contraseña de seguridad actualizada correctamente.'));
     }
 }

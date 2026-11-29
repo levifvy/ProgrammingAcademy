@@ -12,6 +12,7 @@ use App\Http\Controllers\CourseListController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\GameController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\PlayerController;
 use App\Http\Controllers\ResultController;
@@ -44,6 +45,7 @@ Route::get('health', function () {
 
 // Public pages
 Route::get('/', HomeController::class)->name('home');
+Route::get('locale/{locale}', [LocaleController::class, 'switch'])->name('locale.switch');
 Route::view('about', 'about')->name('about');
 Route::view('sites', 'sites')->name('sites');
 

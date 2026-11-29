@@ -35,6 +35,6 @@ class ContactUsController extends Controller
         }
 
         return redirect()->route('contactUs.index')
-            ->with('success', 'Tu mensaje ha sido guardado y enviado al equipo de Tensor Academy.');
+            ->with('success', __('Tu mensaje ha sido guardado y enviado al equipo de Tensor Academy.'));
     }
 }

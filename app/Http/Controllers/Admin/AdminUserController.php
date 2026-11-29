@@ -60,7 +60,7 @@ class AdminUserController extends Controller
 
         return redirect()
             ->route('admin.users.index')
-            ->with('success', "Usuario {$user->name} creado con rol {$user->roleLabel()}.");
+            ->with('success', __('Usuario :name creado con rol :role.', ['name' => $user->name, 'role' => $user->roleLabel()]));
     }
 
     public function updateRole(Request $request, User $user): RedirectResponse
@@ -71,7 +71,7 @@ class AdminUserController extends Controller
 
         if ($request->user()->is($user)) {
             return back()->withErrors([
-                'role' => 'No puedes modificar tu propio rol de administrador desde esta sesión.',
+                'role' => __('No puedes modificar tu propio rol de administrador desde esta sesión.'),
             ]);
         }
 
@@ -82,21 +82,21 @@ class AdminUserController extends Controller
 
             if ($remainingAdmins === 0) {
                 return back()->withErrors([
-                    'role' => 'Debe existir al menos un administrador activo en la plataforma.',
+                    'role' => __('Debe existir al menos un administrador activo en la plataforma.'),
                 ]);
             }
         }
 
         $user->update(['role' => $validated['role']]);
 
-        return back()->with('success', "Rol de {$user->name} actualizado a {$user->fresh()->roleLabel()}.");
+        return back()->with('success', __('Rol de :name actualizado a :role.', ['name' => $user->name, 'role' => $user->fresh()->roleLabel()]));
     }
 
     public function destroy(Request $request, User $user): RedirectResponse
     {
         if ($request->user()->is($user)) {
             return back()->withErrors([
-                'user' => 'No puedes eliminar tu propia cuenta de administrador.',
+                'user' => __('No puedes eliminar tu propia cuenta de administrador.'),
             ]);
         }
 
@@ -107,7 +107,7 @@ class AdminUserController extends Controller
 
             if ($remainingAdmins === 0) {
                 return back()->withErrors([
-                    'user' => 'No se puede eliminar al último administrador de la plataforma.',
+                    'user' => __('No se puede eliminar al último administrador de la plataforma.'),
                 ]);
             }
         }
@@ -115,6 +115,6 @@ class AdminUserController extends Controller
         $name = $user->name;
         $user->delete();
 
-        return back()->with('success', "Usuario {$name} eliminado correctamente.");
+        return back()->with('success', __('Usuario :name eliminado correctamente.', ['name' => $name]));
     }
 }

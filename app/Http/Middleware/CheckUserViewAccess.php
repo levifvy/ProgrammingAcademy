@@ -24,9 +24,9 @@ class CheckUserViewAccess
         if ($this->viewConfig->shouldPromptLogin($viewKey, $user)) {
             return redirect()
                 ->guest(route('login'))
-                ->withErrors(['auth' => 'Debes iniciar sesión para acceder a esta vista.']);
+                ->withErrors(['auth' => __('Debes iniciar sesión para acceder a esta vista.')]);
         }
 
-        abort(403, 'Esta vista está actualmente restringida por el administrador.');
+        abort(403, __('Esta vista está actualmente restringida por el administrador.'));
     }
 }

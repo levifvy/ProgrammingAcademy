@@ -84,6 +84,6 @@ class AdminController extends Controller
     {
         $contactMessage->delete();
 
-        return back()->with('success', 'Mensaje de contacto eliminado correctamente.');
+        return back()->with('success', __('Mensaje de contacto eliminado correctamente.'));
     }
 }

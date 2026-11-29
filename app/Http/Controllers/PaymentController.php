@@ -169,7 +169,7 @@ class PaymentController extends Controller
 
         return redirect()
             ->route('payments.receipt', $payment)
-            ->with('success', '¡Pago procesado con éxito mediante Stripe Simulator!');
+            ->with('success', __('¡Pago procesado con éxito mediante Stripe Simulator!'));
     }
 
     public function completeThreeDs(Request $request, Payment $payment): RedirectResponse
@@ -187,7 +187,7 @@ class PaymentController extends Controller
         ]);
 
         if ($validated['decision'] === 'fail') {
-            $message = 'La autenticación 3D Secure fue cancelada o rechazada.';
+            $message = __('La autenticación 3D Secure fue cancelada o rechazada.');
             $this->webhooks->dispatchSimulatedEvent('payment_intent.payment_failed', $payment, [
                 'card_brand' => $payment->card_brand ?: 'visa',
                 'card_last4' => $payment->card_last4 ?: '3220',
@@ -220,7 +220,7 @@ class PaymentController extends Controller
 
         return redirect()
             ->route('payments.receipt', $payment)
-            ->with('success', '¡Verificación 3D Secure 2.0 completada y pago confirmado!');
+            ->with('success', __('¡Verificación 3D Secure 2.0 completada y pago confirmado!'));
     }
 
     public function cancel(Payment $payment): RedirectResponse
@@ -232,12 +232,12 @@ class PaymentController extends Controller
         if ($payment->course_id) {
             return redirect()
                 ->route('courses.show', $payment->course)
-                ->with('success', 'Has cancelado el proceso de pago en Stripe Simulator.');
+                ->with('success', __('Has cancelado el proceso de pago en Stripe Simulator.'));
         }
 
         return redirect()
             ->route('plans')
-            ->with('success', 'Has cancelado el proceso de suscripción en Stripe Simulator.');
+            ->with('success', __('Has cancelado el proceso de suscripción en Stripe Simulator.'));
     }
 
     public function receipt(Payment $payment): View
@@ -293,7 +293,7 @@ class PaymentController extends Controller
         abort_unless($user->isAdmin() || $ownsPayment, 403);
 
         if (! $payment->isRefundable()) {
-            return back()->with('payment_error', 'Este pago no está disponible para reembolso.');
+            return back()->with('payment_error', __('Este pago no está disponible para reembolso.'));
         }
 
         $refund = $this->gateway->refundPayment($payment);
@@ -303,6 +303,6 @@ class PaymentController extends Controller
             'snapshot' => $refund['snapshot'],
         ]);
 
-        return back()->with('success', "Reembolso emitido correctamente ({$refund['refund_id']}).");
+        return back()->with('success', __('Reembolso emitido correctamente (:id).', ['id' => $refund['refund_id']]));
     }
 }

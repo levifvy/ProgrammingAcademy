@@ -36,7 +36,7 @@ class TeamController extends Controller
         $team = Team::create($validated);
 
         return redirect()->route('teams.show', $team)
-            ->with('success', 'Equipo de investigación ML creado correctamente.');
+            ->with('success', __('Equipo de investigación ML creado correctamente.'));
     }
 
     public function show(Team $team)
@@ -65,7 +65,7 @@ class TeamController extends Controller
         $team->update($validated);
 
         return redirect()->route('teams.show', $team)
-            ->with('success', 'Equipo actualizado correctamente.');
+            ->with('success', __('Equipo actualizado correctamente.'));
     }
 
     public function destroy(Team $team)
@@ -73,7 +73,7 @@ class TeamController extends Controller
         $team->delete();
 
         return redirect()->route('teams.index')
-            ->with('success', 'Equipo eliminado correctamente.');
+            ->with('success', __('Equipo eliminado correctamente.'));
     }
 
     public function storeResults(Request $request)
@@ -113,6 +113,6 @@ class TeamController extends Controller
         $team2->save();
 
         return redirect()->route('results.index')
-            ->with('success', 'Resultados del benchmark registrados correctamente.');
+            ->with('success', __('Resultados del benchmark registrados correctamente.'));
     }
 }

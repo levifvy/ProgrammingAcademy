@@ -34,6 +34,6 @@ class AdminViewConfigController extends Controller
 
         return redirect()
             ->route('admin.views.index')
-            ->with('success', "Configuración de la vista «{$viewSetting->name}» actualizada correctamente.");
+            ->with('success', __('Configuración de la vista «:name» actualizada correctamente.', ['name' => __($viewSetting->name)]));
     }
 }

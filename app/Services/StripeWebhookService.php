@@ -160,7 +160,7 @@ class StripeWebhookService
             'card_brand' => $object['card_brand'] ?? $payment->card_brand,
             'card_last4' => $object['card_last4'] ?? $payment->card_last4,
             'failure_code' => $lastError['code'] ?? 'card_declined',
-            'failure_message' => $lastError['message'] ?? 'El pago fue rechazado por el emisor.',
+            'failure_message' => $lastError['message'] ?? __('El pago fue rechazado por el emisor.'),
         ]);
     }
 

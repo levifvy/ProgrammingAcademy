@@ -115,16 +115,16 @@ class UserViewConfigService
     public function navigationLinksFor(?User $user): array
     {
         $items = [
-            ['key' => null, 'route' => 'home', 'match' => 'home', 'label' => 'Inicio'],
-            ['key' => 'courses', 'route' => 'courses.index', 'match' => 'courses.*', 'label' => 'Cursos ML'],
-            ['key' => 'categories', 'route' => 'categories.index', 'match' => 'categories.*', 'label' => 'Rutas'],
-            ['key' => 'teams', 'route' => 'teams.index', 'match' => 'teams.*', 'label' => 'Equipos'],
-            ['key' => 'games', 'route' => 'games.index', 'match' => 'games.*', 'label' => 'Competiciones'],
-            ['key' => 'results', 'route' => 'results.index', 'match' => 'results.*', 'label' => 'Ranking'],
-            ['key' => 'players', 'route' => 'players.index', 'match' => 'players.*', 'label' => 'Estudiantes'],
-            ['key' => 'plans', 'route' => 'plans', 'match' => 'plans', 'label' => 'Planes'],
-            ['key' => null, 'route' => 'about', 'match' => 'about', 'label' => 'Nosotros'],
-            ['key' => 'contact', 'route' => 'contactUs.index', 'match' => 'contactUs.*', 'label' => 'Contacto'],
+            ['key' => null, 'route' => 'home', 'match' => 'home', 'label' => __('Inicio')],
+            ['key' => 'courses', 'route' => 'courses.index', 'match' => 'courses.*', 'label' => __('Cursos ML')],
+            ['key' => 'categories', 'route' => 'categories.index', 'match' => 'categories.*', 'label' => __('Rutas')],
+            ['key' => 'teams', 'route' => 'teams.index', 'match' => 'teams.*', 'label' => __('Equipos')],
+            ['key' => 'games', 'route' => 'games.index', 'match' => 'games.*', 'label' => __('Competiciones')],
+            ['key' => 'results', 'route' => 'results.index', 'match' => 'results.*', 'label' => __('Ranking')],
+            ['key' => 'players', 'route' => 'players.index', 'match' => 'players.*', 'label' => __('Estudiantes')],
+            ['key' => 'plans', 'route' => 'plans', 'match' => 'plans', 'label' => __('Planes')],
+            ['key' => null, 'route' => 'about', 'match' => 'about', 'label' => __('Nosotros')],
+            ['key' => 'contact', 'route' => 'contactUs.index', 'match' => 'contactUs.*', 'label' => __('Contacto')],
         ];
 
         return array_values(array_filter($items, function (array $item) use ($user): bool {

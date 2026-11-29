@@ -54,18 +54,18 @@ class StripeGatewayService
             'monthly' => [
                 'amount_cents' => self::MONTHLY_PRICE_CENTS,
                 'item_name' => $course
-                    ? "Plan Pro Mensual — Tensor Academy (Acceso desde {$course->name})"
-                    : 'Plan Pro Mensual — Tensor Academy',
+                    ? __('Plan Pro Mensual — Tensor Academy (Acceso desde :course)', ['course' => $course->name])
+                    : __('Plan Pro Mensual — Tensor Academy'),
             ],
             'annual' => [
                 'amount_cents' => self::ANNUAL_PRICE_CENTS,
                 'item_name' => $course
-                    ? "Plan Pro Anual — Tensor Academy (Acceso desde {$course->name})"
-                    : 'Plan Pro Anual — Tensor Academy',
+                    ? __('Plan Pro Anual — Tensor Academy (Acceso desde :course)', ['course' => $course->name])
+                    : __('Plan Pro Anual — Tensor Academy'),
             ],
             default => [
                 'amount_cents' => max(100, (int) round(($course?->price ?? 49) * 100)),
-                'item_name' => $course ? $course->name : 'Curso Tensor Academy',
+                'item_name' => $course ? $course->name : __('Curso Tensor Academy'),
             ],
         };
     }
@@ -74,37 +74,37 @@ class StripeGatewayService
     {
         return [
             [
-                'label' => 'Visa Aprobada',
+                'label' => __('Visa Aprobada'),
                 'number' => '4242 4242 4242 4242',
                 'brand' => 'Visa',
                 'exp_month' => '12',
                 'exp_year' => '2029',
                 'cvc' => '424',
-                'badge' => 'Pago instantáneo',
+                'badge' => __('Pago instantáneo'),
                 'tone' => 'emerald',
             ],
             [
-                'label' => 'Mastercard OK',
+                'label' => __('Mastercard OK'),
                 'number' => '5555 5555 5555 4444',
                 'brand' => 'Mastercard',
                 'exp_month' => '08',
                 'exp_year' => '2029',
                 'cvc' => '888',
-                'badge' => 'Pago instantáneo',
+                'badge' => __('Pago instantáneo'),
                 'tone' => 'emerald',
             ],
             [
-                'label' => 'Visa 3D Secure 2.0',
+                'label' => __('Visa 3D Secure 2.0'),
                 'number' => '4000 0000 0000 3220',
                 'brand' => 'Visa 3DS',
                 'exp_month' => '11',
                 'exp_year' => '2029',
                 'cvc' => '322',
-                'badge' => 'Desafío 3DS',
+                'badge' => __('Desafío 3DS'),
                 'tone' => 'cyan',
             ],
             [
-                'label' => 'Rechazada',
+                'label' => __('Rechazada'),
                 'number' => '4000 0000 0000 0002',
                 'brand' => 'Visa',
                 'exp_month' => '10',
@@ -114,7 +114,7 @@ class StripeGatewayService
                 'tone' => 'rose',
             ],
             [
-                'label' => 'Sin fondos',
+                'label' => __('Sin fondos'),
                 'number' => '4000 0000 0000 9995',
                 'brand' => 'Visa',
                 'exp_month' => '09',
@@ -124,7 +124,7 @@ class StripeGatewayService
                 'tone' => 'amber',
             ],
             [
-                'label' => 'Caducada',
+                'label' => __('Caducada'),
                 'number' => '4000 0000 0000 0069',
                 'brand' => 'Visa',
                 'exp_month' => '07',
@@ -327,7 +327,7 @@ class StripeGatewayService
                     'brand' => $brand,
                     'last4' => $last4,
                     'failure_code' => null,
-                    'failure_message' => $rule['message'],
+                    'failure_message' => __($rule['message']),
                     'transport' => 'stripe-simulator-3ds',
                 ];
             }
@@ -338,7 +338,7 @@ class StripeGatewayService
                     'brand' => $brand,
                     'last4' => $last4,
                     'failure_code' => $rule['code'],
-                    'failure_message' => $rule['message'],
+                    'failure_message' => __($rule['message']),
                     'transport' => 'stripe-simulator-decline',
                 ];
             }
@@ -498,9 +498,9 @@ class StripeGatewayService
     private function detectValidationFailureMessage(string $digits, string $expMonth, string $expYear, string $cvc): string
     {
         return match ($this->detectValidationFailureCode($digits, $expMonth, $expYear, $cvc)) {
-            'incorrect_number' => 'El número de tarjeta no es válido según la validación Luhn.',
-            'expired_card' => 'La fecha de caducidad de la tarjeta ya ha expirado.',
-            default => 'El código de seguridad CVC debe tener 3 o 4 dígitos.',
+            'incorrect_number' => __('El número de tarjeta no es válido según la validación Luhn.'),
+            'expired_card' => __('La fecha de caducidad de la tarjeta ya ha expirado.'),
+            default => __('El código de seguridad CVC debe tener 3 o 4 dígitos.'),
         };
     }
 

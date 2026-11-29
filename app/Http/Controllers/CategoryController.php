@@ -35,7 +35,7 @@ class CategoryController extends Controller
         Category::create($validated);
 
         return redirect()->route('categories.index')
-            ->with('success', 'Especialización de Machine Learning creada correctamente.');
+            ->with('success', __('Especialización de Machine Learning creada correctamente.'));
     }
 
     public function show(Category $category)
@@ -62,7 +62,7 @@ class CategoryController extends Controller
         $category->update($validated);
 
         return redirect()->route('categories.index')
-            ->with('success', 'Especialización actualizada correctamente.');
+            ->with('success', __('Especialización actualizada correctamente.'));
     }
 
     public function destroy(Category $category)
@@ -70,6 +70,6 @@ class CategoryController extends Controller
         $category->delete();
 
         return redirect()->route('categories.index')
-            ->with('success', 'Especialización eliminada correctamente.');
+            ->with('success', __('Especialización eliminada correctamente.'));
     }
 }

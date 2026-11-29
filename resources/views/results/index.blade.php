@@ -1,13 +1,13 @@
 @extends('layouts.plantilla')
 
-@section('title', 'Leaderboard — Tensor Academy')
+@section('title', __('Leaderboard — Tensor Academy'))
 
 @section('content')
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
     <div class="mb-8 sm:mb-10">
-        <p class="text-xs font-mono uppercase tracking-widest text-emerald-400">Leaderboard Global</p>
-        <h1 class="mt-2 text-3xl sm:text-4xl font-extrabold text-white">Ranking de Equipos ML</h1>
-        <p class="mt-2 text-sm sm:text-base text-slate-400">Clasificación en tiempo real basada en precisión de modelos, retos ganados y benchmarks completados.</p>
+        <p class="text-xs font-mono uppercase tracking-widest text-emerald-400">{{ __('Leaderboard Global') }}</p>
+        <h1 class="mt-2 text-3xl sm:text-4xl font-extrabold text-white">{{ __('Ranking de Equipos ML') }}</h1>
+        <p class="mt-2 text-sm sm:text-base text-slate-400">{{ __('Clasificación en tiempo real basada en precisión de modelos, retos ganados y benchmarks completados.') }}</p>
     </div>
 
     <div class="md:hidden space-y-3.5">
@@ -39,15 +39,15 @@
                 <div class="grid grid-cols-3 gap-2 pt-3 border-t border-slate-800 text-center text-xs">
                     <div class="rounded-lg bg-slate-950/70 p-2">
                         <span class="block font-mono font-bold text-cyan-300">{{ $team->accuracy_avg }}%</span>
-                        <span class="text-[11px] text-slate-500">Precisión</span>
+                        <span class="text-[11px] text-slate-500">{{ __('Precisión') }}</span>
                     </div>
                     <div class="rounded-lg bg-slate-950/70 p-2">
                         <span class="block font-mono font-bold text-slate-200">{{ $team->models_submitted }}</span>
-                        <span class="text-[11px] text-slate-500">Modelos</span>
+                        <span class="text-[11px] text-slate-500">{{ __('Modelos') }}</span>
                     </div>
                     <div class="rounded-lg bg-slate-950/70 p-2">
                         <span class="block font-mono font-bold text-indigo-300">{{ $team->challenges_won }}</span>
-                        <span class="text-[11px] text-slate-500">Retos</span>
+                        <span class="text-[11px] text-slate-500">{{ __('Retos') }}</span>
                     </div>
                 </div>
             </article>
@@ -58,13 +58,13 @@
         <table class="min-w-full divide-y divide-slate-800 text-sm">
             <thead class="bg-slate-900/90 text-xs uppercase tracking-wider text-slate-400">
                 <tr>
-                    <th class="px-6 py-4 text-left">Pos</th>
-                    <th class="px-6 py-4 text-left">Equipo</th>
-                    <th class="px-6 py-4 text-left">Especialización</th>
-                    <th class="px-6 py-4 text-center">Precisión Media</th>
-                    <th class="px-6 py-4 text-center">Modelos</th>
-                    <th class="px-6 py-4 text-center">Retos Ganados</th>
-                    <th class="px-6 py-4 text-right">Puntos</th>
+                    <th class="px-6 py-4 text-left">{{ __('Pos') }}</th>
+                    <th class="px-6 py-4 text-left">{{ __('Equipo') }}</th>
+                    <th class="px-6 py-4 text-left">{{ __('Especialización') }}</th>
+                    <th class="px-6 py-4 text-center">{{ __('Precisión Media') }}</th>
+                    <th class="px-6 py-4 text-center">{{ __('Modelos') }}</th>
+                    <th class="px-6 py-4 text-center">{{ __('Retos Ganados') }}</th>
+                    <th class="px-6 py-4 text-right">{{ __('Puntos') }}</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-slate-800/80">

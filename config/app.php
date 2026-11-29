@@ -82,7 +82,7 @@ return [
     |
     */
 
-    'locale' => 'en',
+    'locale' => env('APP_LOCALE', 'es'),
 
     /*
     |--------------------------------------------------------------------------
@@ -95,7 +95,21 @@ return [
     |
     */
 
-    'fallback_locale' => 'en',
+    'fallback_locale' => 'es',
+
+    /*
+    |--------------------------------------------------------------------------
+    | Supported Application Locales
+    |--------------------------------------------------------------------------
+    */
+
+    'available_locales' => [
+        'es' => ['code' => 'ES', 'name' => 'Español', 'native' => 'Español'],
+        'en' => ['code' => 'EN', 'name' => 'English', 'native' => 'English'],
+        'fr' => ['code' => 'FR', 'name' => 'Français', 'native' => 'Français'],
+        'ca' => ['code' => 'CA', 'name' => 'Català', 'native' => 'Català'],
+        'de' => ['code' => 'DE', 'name' => 'Deutsch', 'native' => 'Deutsch'],
+    ],
 
     /*
     |--------------------------------------------------------------------------

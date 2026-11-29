@@ -42,7 +42,7 @@ class PlayerController extends Controller
         Player::create($validated);
 
         return redirect()->route('players.index')
-            ->with('success', 'Estudiante registrado en Tensor Academy.');
+            ->with('success', __('Estudiante registrado en Tensor Academy.'));
     }
 
     public function show(Player $player)
@@ -83,7 +83,7 @@ class PlayerController extends Controller
         $player->update($validated);
 
         return redirect()->route('players.index')
-            ->with('success', 'Perfil del estudiante actualizado.');
+            ->with('success', __('Perfil del estudiante actualizado.'));
     }
 
     public function destroy(Player $player)
@@ -91,6 +91,6 @@ class PlayerController extends Controller
         $player->delete();
 
         return redirect()->route('players.index')
-            ->with('success', 'Estudiante eliminado correctamente.');
+            ->with('success', __('Estudiante eliminado correctamente.'));
     }
 }

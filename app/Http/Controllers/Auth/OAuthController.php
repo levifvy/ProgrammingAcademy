@@ -25,7 +25,10 @@ class OAuthController extends Controller
             $fallbackRoute = Auth::check() ? 'dashboard' : 'login';
 
             return redirect()->route($fallbackRoute)->withErrors([
-                'oauth' => 'El proveedor OAuth2 '.ucfirst($provider)." aún no tiene credenciales configuradas ({$envPrefix}_CLIENT_ID y {$envPrefix}_CLIENT_SECRET en .env).",
+                'oauth' => __('El proveedor OAuth2 :provider aún no tiene credenciales configuradas (:prefix_CLIENT_ID y :prefix_CLIENT_SECRET en .env).', [
+                    'provider' => ucfirst($provider),
+                    'prefix' => $envPrefix,
+                ]),
             ]);
         }
 
@@ -52,13 +55,13 @@ class OAuthController extends Controller
             Log::warning("OAuth2 invalid state for {$provider}", ['error' => $e->getMessage()]);
 
             return redirect()->route($fallbackRoute)->withErrors([
-                'oauth' => 'La sesión de autorización OAuth2 expiró o el dominio no coincide con APP_URL (usa http://127.0.0.1:8000). Inténtalo de nuevo.',
+                'oauth' => __('La sesión de autorización OAuth2 expiró o el dominio no coincide con APP_URL (usa http://127.0.0.1:8000). Inténtalo de nuevo.'),
             ]);
         } catch (\Throwable $e) {
             Log::error("OAuth2 callback failed for {$provider}", ['error' => $e->getMessage()]);
 
             return redirect()->route($fallbackRoute)->withErrors([
-                'oauth' => 'No se pudo completar la autenticación con '.ucfirst($provider).'. Verifica las credenciales y la Redirect URI.',
+                'oauth' => __('No se pudo completar la autenticación con :provider. Verifica las credenciales y la Redirect URI.', ['provider' => ucfirst($provider)]),
             ]);
         }
 
@@ -67,7 +70,7 @@ class OAuthController extends Controller
 
         if (empty($email)) {
             return redirect()->route($fallbackRoute)->withErrors([
-                'oauth' => 'Tu cuenta de '.ucfirst($provider).' no compartió un correo electrónico verificado.',
+                'oauth' => __('Tu cuenta de :provider no compartió un correo electrónico verificado.', ['provider' => ucfirst($provider)]),
             ]);
         }
 
@@ -92,7 +95,7 @@ class OAuthController extends Controller
 
             if ($conflict) {
                 return redirect()->route('dashboard')->withErrors([
-                    'oauth' => 'Esa cuenta de '.ucfirst($provider).' ya está vinculada a otro usuario.',
+                    'oauth' => __('Esa cuenta de :provider ya está vinculada a otro usuario.', ['provider' => ucfirst($provider)]),
                 ]);
             }
 
@@ -103,7 +106,7 @@ class OAuthController extends Controller
             $currentUser->save();
 
             return redirect()->route('dashboard')
-                ->with('success', 'Cuenta de '.ucfirst($provider).' vinculada correctamente vía OAuth2.');
+                ->with('success', __('Cuenta de :provider vinculada correctamente vía OAuth2.', ['provider' => ucfirst($provider)]));
         }
 
         // Guest login or registration via OAuth2
@@ -135,7 +138,7 @@ class OAuthController extends Controller
         $request->session()->regenerate();
 
         return redirect()->intended(route('dashboard'))
-            ->with('success', 'Autenticado con '.ucfirst($provider).' vía OAuth2. ¡Bienvenido a Tensor Academy!');
+            ->with('success', __('Autenticado con :provider vía OAuth2. ¡Bienvenido a Tensor Academy!', ['provider' => ucfirst($provider)]));
     }
 
     public function unlink(Request $request): RedirectResponse
@@ -148,7 +151,7 @@ class OAuthController extends Controller
 
         if (empty($user->password)) {
             return redirect()->route('dashboard')->withErrors([
-                'oauth' => 'Primero debes establecer una contraseña local antes de desvincular tu cuenta OAuth2.',
+                'oauth' => __('Primero debes establecer una contraseña local antes de desvincular tu cuenta OAuth2.'),
             ]);
         }
 
@@ -162,7 +165,7 @@ class OAuthController extends Controller
         ])->save();
 
         return redirect()->route('dashboard')
-            ->with('success', "Cuenta de {$providerName} desvinculada correctamente.");
+            ->with('success', __('Cuenta de :provider desvinculada correctamente.', ['provider' => $providerName]));
     }
 
     private function validateProvider(string $provider): string

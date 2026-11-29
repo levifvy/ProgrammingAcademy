@@ -29,11 +29,12 @@ class AppServiceProvider extends ServiceProvider
             
         ]);
 
-        View::composer('layouts.partials.header', function ($view): void {
-            $view->with(
-                'navLinks',
-                app(UserViewConfigService::class)->navigationLinksFor(auth()->user())
-            );
+        View::composer(['layouts.partials.header', 'layouts.partials.footer'], function ($view): void {
+            $view->with([
+                'navLinks' => app(UserViewConfigService::class)->navigationLinksFor(auth()->user()),
+                'availableLocales' => config('app.available_locales', []),
+                'currentLocale' => app()->getLocale(),
+            ]);
         });
     }
 }

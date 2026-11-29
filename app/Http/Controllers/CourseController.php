@@ -64,7 +64,7 @@ class CourseController extends Controller
         $course = Course::create($data);
 
         return redirect()->route('courses.show', $course)
-            ->with('success', 'Curso de Machine Learning creado correctamente.');
+            ->with('success', __('Curso de Machine Learning creado correctamente.'));
     }
 
     public function show(Request $request, Course $course, CourseAccessService $accessService)
@@ -89,7 +89,7 @@ class CourseController extends Controller
         abort_unless(
             $accessService->canViewContent($user, $course),
             403,
-            'Acceso exclusivo para estudiantes con un plan de pago activo.'
+            __('Acceso exclusivo para estudiantes con un plan de pago activo.')
         );
 
         $course->load('category');
@@ -122,7 +122,7 @@ class CourseController extends Controller
         $course->update($data);
 
         return redirect()->route('courses.show', $course)
-            ->with('success', 'Curso actualizado correctamente.');
+            ->with('success', __('Curso actualizado correctamente.'));
     }
 
     public function destroy(Course $course)
@@ -134,7 +134,7 @@ class CourseController extends Controller
         $course->delete();
 
         return redirect()->route('courses.index')
-            ->with('success', 'Curso eliminado correctamente.');
+            ->with('success', __('Curso eliminado correctamente.'));
     }
 
     public function enroll(Request $request, Course $course)
@@ -157,6 +157,6 @@ class CourseController extends Controller
         $course->increment('students_count');
 
         return redirect()->route('courses.show', $course)
-            ->with('success', "¡Inscripción confirmada en {$course->name}! Bienvenido a Tensor Academy.");
+            ->with('success', __('¡Inscripción confirmada en :course! Bienvenido a Tensor Academy.', ['course' => $course->name]));
     }
 }

@@ -104,21 +104,21 @@ class Payment extends Model
     public function planLabel(): string
     {
         return match ($this->plan) {
-            'monthly' => 'Plan Pro Mensual',
-            'annual' => 'Plan Pro Anual',
-            default => 'Curso Individual',
+            'monthly' => __('Plan Pro Mensual'),
+            'annual' => __('Plan Pro Anual'),
+            default => __('Curso Individual'),
         };
     }
 
     public function statusLabel(): string
     {
         return match ($this->status) {
-            'succeeded' => 'Pagado',
-            'requires_action' => 'Verificación 3DS',
-            'failed' => 'Rechazado',
-            'canceled' => 'Cancelado',
-            'refunded' => 'Reembolsado',
-            default => 'Pendiente',
+            'succeeded' => __('Pagado'),
+            'requires_action' => __('Verificación 3DS'),
+            'failed' => __('Rechazado'),
+            'canceled' => __('Cancelado'),
+            'refunded' => __('Reembolsado'),
+            default => __('Pendiente'),
         };
     }
 
