@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Services\UserViewConfigService;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
@@ -23,6 +24,11 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Render (and similar PaaS) terminate TLS at their proxy: force HTTPS URLs in production
+        if ($this->app->environment('production') && str_starts_with((string) config('app.url'), 'https://')) {
+            URL::forceScheme('https');
+        }
+
         Route::resourceVerbs([
 
             Paginator::useTailwind()

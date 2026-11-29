@@ -1,7 +1,7 @@
 <header x-data="{ mobileOpen: false, adminOpen: false, userOpen: false, langOpen: false }"
         @keydown.escape.window="mobileOpen = false; adminOpen = false; userOpen = false; langOpen = false"
         class="sticky top-0 z-50 border-b border-slate-200/80 dark:border-slate-800/80 bg-white/85 dark:bg-slate-950/85 backdrop-blur-xl transition-colors duration-200">
-    <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <nav class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
         <div class="flex h-16 items-center justify-between gap-2 sm:gap-3">
             <a href="{{ route('home') }}" class="flex items-center gap-2 sm:gap-3 group shrink-0">
                 <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 via-violet-500 to-cyan-400 shadow-lg shadow-indigo-500/25 group-hover:scale-105 transition">
@@ -12,7 +12,7 @@
                 </div>
                 <div class="leading-tight">
                     <span class="block text-sm sm:text-base font-bold tracking-tight text-slate-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-300 transition">Tensor Academy</span>
-                    <span class="block text-[9px] sm:text-[10px] font-mono uppercase tracking-widest text-cyan-600 dark:text-cyan-400">Machine Learning &amp; AI</span>
+                    <span class="hidden sm:block text-[10px] font-mono uppercase tracking-widest text-cyan-600 dark:text-cyan-400">Machine Learning &amp; AI</span>
                 </div>
             </a>
 
@@ -32,7 +32,7 @@
                         :aria-pressed="$store.theme.isDark.toString()"
                         :aria-label="$store.theme.isDark ? @js(__('Cambiar a modo claro')) : @js(__('Cambiar a modo oscuro'))"
                         :title="$store.theme.isDark ? @js(__('Modo claro')) : @js(__('Modo oscuro'))"
-                        class="inline-flex items-center justify-center rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100/80 dark:bg-slate-900/90 p-2 text-slate-700 dark:text-slate-300 hover:border-indigo-400/70 hover:text-indigo-600 dark:hover:text-amber-300 transition shrink-0">
+                        class="inline-flex items-center justify-center rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-100/90 dark:bg-slate-900/90 p-2 text-slate-700 dark:text-slate-300 hover:border-indigo-400/70 hover:text-indigo-600 dark:hover:text-amber-300 transition shrink-0">
                     {{-- Sun icon shown when in dark mode (click switches to light) --}}
                     <svg x-show="$store.theme.isDark" class="h-4 w-4 text-amber-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m12.728 0l-.707-.707M6.343 6.343l-.707-.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
@@ -43,18 +43,18 @@
                     </svg>
                 </button>
 
-                {{-- Language Switcher Dropdown (desktop / tablet) --}}
-                <div class="relative hidden sm:block" @click.away="langOpen = false">
+                {{-- Language Switcher Dropdown (visible on all viewports) --}}
+                <div class="relative" @click.away="langOpen = false">
                     <button @click="langOpen = !langOpen" type="button"
                             aria-label="{{ __('Cambiar idioma') }}"
                             aria-haspopup="true"
                             :aria-expanded="langOpen.toString()"
-                            class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100/80 dark:bg-slate-900/90 px-2.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:border-indigo-400/70 hover:text-indigo-600 dark:hover:text-white transition">
-                        <svg class="h-3.5 w-3.5 text-indigo-500 dark:text-cyan-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            class="inline-flex items-center gap-1 sm:gap-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-100/90 dark:bg-slate-900/90 px-2 sm:px-2.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:border-indigo-400/70 hover:text-indigo-600 dark:hover:text-white transition">
+                        <svg class="h-3.5 w-3.5 text-indigo-600 dark:text-cyan-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"/>
                         </svg>
                         <span class="font-mono uppercase">{{ $availableLocales[$currentLocale]['code'] ?? strtoupper($currentLocale) }}</span>
-                        <svg class="h-3 w-3 text-slate-400 transition-transform" :class="langOpen ? 'rotate-180' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <svg class="hidden sm:block h-3 w-3 text-slate-400 transition-transform" :class="langOpen ? 'rotate-180' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
                         </svg>
                     </button>

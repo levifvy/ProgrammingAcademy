@@ -20,3 +20,5 @@ tests
 phpunit.xml
 README.md
 docker-compose.yml
+render.yaml
+DEPLOY_RENDER.md
