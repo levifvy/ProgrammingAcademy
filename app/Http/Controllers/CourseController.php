@@ -6,12 +6,14 @@ use App\Http\Requests\StoreCourse;
 use App\Models\Category;
 use App\Models\Course;
 use App\Models\Enrollment;
+use App\Services\CourseAccessService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class CourseController extends Controller
 {
-    public function index(Request $request)
+    public function index(Request $request, CourseAccessService $accessService)
     {
         $query = Course::with('category');
 
@@ -34,8 +36,11 @@ class CourseController extends Controller
 
         $courses = $query->orderByDesc('is_featured')->orderBy('name')->paginate(12)->withQueryString();
         $categories = Category::withCount('courses')->orderBy('name')->get();
+        $user = $request->user();
+        $unlockedCourseIds = $accessService->unlockedCourseIds($user);
+        $hasGlobalPaidPlan = $accessService->hasGlobalPaidPlan($user) || (bool) $user?->isAdmin();
 
-        return view('courses.index', compact('courses', 'categories'));
+        return view('courses.index', compact('courses', 'categories', 'unlockedCourseIds', 'hasGlobalPaidPlan'));
     }
 
     public function create()
@@ -48,8 +53,13 @@ class CourseController extends Controller
     public function store(StoreCourse $request)
     {
         $data = $request->validated();
+        unset($data['image_file']);
         $data['slug'] = Str::slug($data['name']);
         $data['is_featured'] = $request->boolean('is_featured');
+
+        if ($request->hasFile('image_file')) {
+            $data['image'] = $request->file('image_file')->store('courses', 'public');
+        }
 
         $course = Course::create($data);
 
@@ -57,7 +67,7 @@ class CourseController extends Controller
             ->with('success', 'Curso de Machine Learning creado correctamente.');
     }
 
-    public function show(Course $course)
+    public function show(Request $request, Course $course, CourseAccessService $accessService)
     {
         $course->load(['category', 'enrollments']);
         $relatedCourses = Course::with('category')
@@ -66,7 +76,26 @@ class CourseController extends Controller
             ->take(3)
             ->get();
 
-        return view('courses.show', compact('course', 'relatedCourses'));
+        $user = $request->user();
+        $hasCourseAccess = $accessService->canViewContent($user, $course);
+        $activePlanLabel = $accessService->activePlanLabel($user, $course);
+
+        return view('courses.show', compact('course', 'relatedCourses', 'hasCourseAccess', 'activePlanLabel'));
+    }
+
+    public function content(Request $request, Course $course, CourseAccessService $accessService)
+    {
+        $user = $request->user();
+        abort_unless(
+            $accessService->canViewContent($user, $course),
+            403,
+            'Acceso exclusivo para estudiantes con un plan de pago activo.'
+        );
+
+        $course->load('category');
+        $activePlanLabel = $accessService->activePlanLabel($user, $course);
+
+        return view('courses.content', compact('course', 'activePlanLabel'));
     }
 
     public function edit(Course $course)
@@ -79,8 +108,16 @@ class CourseController extends Controller
     public function update(StoreCourse $request, Course $course)
     {
         $data = $request->validated();
+        unset($data['image_file']);
         $data['slug'] = Str::slug($data['name']);
         $data['is_featured'] = $request->boolean('is_featured');
+
+        if ($request->hasFile('image_file')) {
+            if (! empty($course->image) && ! str_starts_with($course->image, 'img/') && ! str_starts_with($course->image, 'http')) {
+                Storage::disk('public')->delete($course->image);
+            }
+            $data['image'] = $request->file('image_file')->store('courses', 'public');
+        }
 
         $course->update($data);
 
@@ -90,6 +127,10 @@ class CourseController extends Controller
 
     public function destroy(Course $course)
     {
+        if (! empty($course->image) && ! str_starts_with($course->image, 'img/') && ! str_starts_with($course->image, 'http')) {
+            Storage::disk('public')->delete($course->image);
+        }
+
         $course->delete();
 
         return redirect()->route('courses.index')

@@ -124,7 +124,6 @@ class UserViewConfigService
             ['key' => 'players', 'route' => 'players.index', 'match' => 'players.*', 'label' => 'Estudiantes'],
             ['key' => 'plans', 'route' => 'plans', 'match' => 'plans', 'label' => 'Planes'],
             ['key' => null, 'route' => 'about', 'match' => 'about', 'label' => 'Nosotros'],
-            ['key' => null, 'route' => 'ourteam', 'match' => 'ourteam', 'label' => 'Fundador'],
             ['key' => 'contact', 'route' => 'contactUs.index', 'match' => 'contactUs.*', 'label' => 'Contacto'],
         ];
 

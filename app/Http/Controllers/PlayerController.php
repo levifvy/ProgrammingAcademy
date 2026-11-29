@@ -13,7 +13,7 @@ class PlayerController extends Controller
 {
     public function index()
     {
-        $players = Player::with(['team', 'course'])->orderBy('name')->get();
+        $players = Player::with(['team', 'course', 'user.images'])->orderBy('name')->get();
 
         return view('players.index', compact('players'));
     }
@@ -47,7 +47,7 @@ class PlayerController extends Controller
 
     public function show(Player $player)
     {
-        $player->load(['team.category', 'course.category']);
+        $player->load(['team.category', 'course.category', 'user.images']);
 
         return view('players.show', compact('player'));
     }

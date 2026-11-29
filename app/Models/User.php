@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\CourseAccessService;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -77,6 +78,41 @@ class User extends Authenticatable
     public function payments(): HasMany
     {
         return $this->hasMany(Payment::class);
+    }
+
+    public function images(): HasMany
+    {
+        return $this->hasMany(UserImage::class)->latest();
+    }
+
+    public function avatarUrl(): ?string
+    {
+        if (empty($this->avatar)) {
+            return null;
+        }
+
+        if (str_starts_with($this->avatar, 'http://') || str_starts_with($this->avatar, 'https://')) {
+            return $this->avatar;
+        }
+
+        return asset('storage/' . ltrim($this->avatar, '/'));
+    }
+
+    public function hasLocalAvatar(): bool
+    {
+        return ! empty($this->avatar)
+            && ! str_starts_with($this->avatar, 'http://')
+            && ! str_starts_with($this->avatar, 'https://');
+    }
+
+    public function hasPaidAccessToCourse(Course $course): bool
+    {
+        return app(CourseAccessService::class)->canViewContent($this, $course);
+    }
+
+    public function hasActivePaidPlan(): bool
+    {
+        return $this->isAdmin() || app(CourseAccessService::class)->hasGlobalPaidPlan($this);
     }
 
     public function initials(): string

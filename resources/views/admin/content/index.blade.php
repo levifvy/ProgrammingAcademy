@@ -3,7 +3,7 @@
 @section('title', 'Contenido ML — Admin')
 
 @section('content')
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-10">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-8 sm:space-y-10">
     @include('admin.partials.nav', [
         'title' => 'Gestión Centralizada de Contenido ML',
         'subtitle' => 'Administra cursos, especializaciones, equipos, competiciones, estudiantes y mensajes desde un único panel exclusivo para administradores.',

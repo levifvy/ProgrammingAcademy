@@ -53,8 +53,6 @@ class ExampleTest extends TestCase
             route('results.show', $result),
             route('contactUs.index'),
             route('about'),
-            route('ourteam'),
-            route('levi'),
             route('plans'),
             route('sites'),
         ];
@@ -65,6 +63,9 @@ class ExampleTest extends TestCase
                 ->assertDontSee('Pau Loor')
                 ->assertDontSee('Puig');
         }
+
+        $this->get('/ourteam')->assertNotFound();
+        $this->get('/levi')->assertNotFound();
 
         $protectedUrls = [
             route('dashboard'),

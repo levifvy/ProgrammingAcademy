@@ -17,6 +17,7 @@ use App\Http\Controllers\PlayerController;
 use App\Http\Controllers\ResultController;
 use App\Http\Controllers\StripeWebhookController;
 use App\Http\Controllers\TeamController;
+use App\Http\Controllers\UserMediaController;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 
@@ -44,8 +45,6 @@ Route::get('health', function () {
 // Public pages
 Route::get('/', HomeController::class)->name('home');
 Route::view('about', 'about')->name('about');
-Route::view('ourteam', 'ourteam')->name('ourteam');
-Route::view('levi', 'levi')->name('levi');
 Route::view('sites', 'sites')->name('sites');
 
 Route::middleware('view.access:courses')->group(function () {
@@ -77,6 +76,11 @@ Route::middleware('auth')->group(function () {
     Route::get('dashboard', DashboardController::class)->name('dashboard');
     Route::put('dashboard/password', [AuthController::class, 'updatePassword'])->name('password.update');
     Route::delete('dashboard/oauth', [OAuthController::class, 'unlink'])->name('oauth.unlink');
+    Route::post('dashboard/avatar', [UserMediaController::class, 'updateAvatar'])->name('dashboard.avatar.update');
+    Route::delete('dashboard/avatar', [UserMediaController::class, 'destroyAvatar'])->name('dashboard.avatar.destroy');
+    Route::post('dashboard/images', [UserMediaController::class, 'storeImage'])->name('dashboard.images.store');
+    Route::post('dashboard/images/{userImage}/avatar', [UserMediaController::class, 'setAsAvatar'])->name('dashboard.images.avatar');
+    Route::delete('dashboard/images/{userImage}', [UserMediaController::class, 'destroyImage'])->name('dashboard.images.destroy');
     Route::get('payments', [PaymentController::class, 'index'])->name('payments.index');
     Route::post('payments/{payment}/refund', [PaymentController::class, 'refund'])->name('payments.refund');
 });
@@ -107,6 +111,9 @@ Route::middleware(['auth', 'admin'])->group(function () {
 });
 
 // Public / configurable user view routes (registered after /create to avoid wildcard conflicts)
+Route::middleware(['auth', 'view.access:courses'])->group(function () {
+    Route::get('courses/{course}/content', [CourseController::class, 'content'])->name('courses.content');
+});
 Route::middleware('view.access:courses')->group(function () {
     Route::resource('courses', CourseController::class)->only(['index', 'show']);
     Route::post('courses/{course}/enroll', [CourseController::class, 'enroll'])->name('courses.enroll');

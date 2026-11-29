@@ -18,7 +18,8 @@ chown -R www-data:www-data storage bootstrap/cache
 rm -f /etc/nginx/sites-enabled/default
 envsubst '${PORT}' < /etc/nginx/templates/default.conf.template > /etc/nginx/conf.d/default.conf
 
-if [ ! -L public/storage ]; then
+if [ ! -e public/storage ]; then
+    rm -f public/storage
     php artisan storage:link || true
 fi
 

@@ -3,7 +3,7 @@
 @section('title', 'Panel de Administrador — Tensor Academy')
 
 @section('content')
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
     @include('admin.partials.nav', [
         'title' => 'Panel de Administrador',
         'subtitle' => 'Centro de control para configurar vistas de usuario, gestionar roles y administrar cursos o especializaciones.',

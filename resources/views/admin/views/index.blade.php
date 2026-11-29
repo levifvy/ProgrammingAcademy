@@ -3,13 +3,62 @@
 @section('title', 'Gestión de Vistas de Usuario — Admin')
 
 @section('content')
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-8">
     @include('admin.partials.nav', [
         'title' => 'Gestión de Vistas de Usuario',
         'subtitle' => 'Configura qué secciones son visibles en la barra de navegación y quién puede acceder a cada vista (Invitados vs Usuarios comunes). Los administradores siempre conservan acceso total.',
     ])
 
-    <div class="overflow-hidden rounded-3xl border border-slate-800 bg-slate-900/70">
+    <div class="lg:hidden space-y-4">
+        @foreach ($settings as $setting)
+            <form action="{{ route('admin.views.update', $setting) }}" method="POST"
+                  class="surface-card p-5 space-y-4">
+                @csrf
+                @method('PATCH')
+                <div class="flex items-start justify-between gap-3">
+                    <div class="min-w-0">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <h2 class="font-bold text-white">{{ $setting->name }}</h2>
+                            <a href="{{ route($setting->route_name) }}" target="_blank" class="text-[11px] font-mono text-cyan-400 hover:underline">
+                                Abrir &nearr;
+                            </a>
+                        </div>
+                        <p class="text-xs text-slate-400 mt-1">{{ $setting->description }}</p>
+                        <span class="inline-block mt-1 text-[11px] font-mono text-slate-500">{{ $setting->route_name }}</span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-3 border-t border-slate-800 text-xs">
+                    <label class="flex items-center justify-between gap-2 rounded-xl border border-slate-800 bg-slate-950/70 px-3 py-2 cursor-pointer">
+                        <span class="text-slate-300">Visible en menú</span>
+                        <input type="checkbox" name="visible_in_nav" value="1" @checked($setting->visible_in_nav)
+                               class="h-4 w-4 rounded border-slate-700 bg-slate-950 text-indigo-600">
+                    </label>
+                    <label class="flex items-center justify-between gap-2 rounded-xl border border-slate-800 bg-slate-950/70 px-3 py-2 cursor-pointer">
+                        <span class="text-slate-300">Invitados</span>
+                        <input type="checkbox" name="accessible_to_guests" value="1" @checked($setting->accessible_to_guests)
+                               class="h-4 w-4 rounded border-slate-700 bg-slate-950 text-cyan-500">
+                    </label>
+                    <label class="flex items-center justify-between gap-2 rounded-xl border border-slate-800 bg-slate-950/70 px-3 py-2 cursor-pointer">
+                        <span class="text-slate-300">Usuarios comunes</span>
+                        <input type="checkbox" name="accessible_to_users" value="1" @checked($setting->accessible_to_users)
+                               class="h-4 w-4 rounded border-slate-700 bg-slate-950 text-emerald-500">
+                    </label>
+                </div>
+
+                <div class="flex items-center justify-between gap-3 pt-2">
+                    <span class="text-[11px] font-mono text-slate-500">
+                        {{ $setting->updatedBy ? 'Editado por ' . $setting->updatedBy->name : 'Configuración inicial' }}
+                    </span>
+                    <button type="submit" class="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-500 transition">
+                        Guardar
+                    </button>
+                </div>
+            </form>
+        @endforeach
+    </div>
+
+    <div class="hidden lg:block overflow-hidden surface-card rounded-3xl">
         <div class="overflow-x-auto">
             <table class="min-w-full divide-y divide-slate-800 text-sm">
                 <thead class="bg-slate-950/80 text-xs font-mono uppercase tracking-wider text-slate-400">
@@ -95,27 +144,27 @@
         </div>
     </div>
 
-    <div class="rounded-3xl border border-slate-800 bg-slate-900/70 p-6 sm:p-8">
+    <div class="surface-card rounded-3xl p-5 sm:p-8">
         <h2 class="text-lg font-bold text-white mb-2">Matriz de Permisos por Rol</h2>
         <p class="text-xs text-slate-400 mb-6">Resumen de capacidades activas en la plataforma según el rol asignado al usuario.</p>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm">
             <div class="rounded-2xl border border-slate-800 bg-slate-950/70 p-5 space-y-2.5">
-                <div class="flex items-center justify-between">
+                <div class="flex items-center justify-between gap-2">
                     <h3 class="font-bold text-cyan-300">Usuario Común (student)</h3>
                     <span class="rounded-full bg-slate-800 px-2.5 py-0.5 text-[11px] font-mono text-slate-300">Lectura y Matrícula</span>
                 </div>
                 <ul class="space-y-1.5 text-xs text-slate-300">
                     <li>&bull; Explorar vistas habilitadas por el administrador (Cursos, Rutas, Equipos, Ranking).</li>
                     <li>&bull; Matricularse en cursos y gestionar sus propios pagos/reembolsos.</li>
-                    <li>&bull; Gestionar su panel personal, contraseña y cuentas OAuth2.</li>
+                    <li>&bull; Subir foto de perfil, gestionar galería de imágenes y cuentas OAuth2.</li>
                     <li class="text-rose-300">&times; Sin acceso a crear, editar o eliminar cursos, especializaciones, equipos o competiciones.</li>
                     <li class="text-rose-300">&times; Sin acceso al Panel de Administrador ni gestión de usuarios.</li>
                 </ul>
             </div>
 
             <div class="rounded-2xl border border-indigo-500/30 bg-indigo-950/20 p-5 space-y-2.5">
-                <div class="flex items-center justify-between">
+                <div class="flex items-center justify-between gap-2">
                     <h3 class="font-bold text-indigo-300">Administrador (admin)</h3>
                     <span class="rounded-full bg-indigo-500/20 px-2.5 py-0.5 text-[11px] font-mono text-indigo-300">Control Total</span>
                 </div>

@@ -6,6 +6,7 @@ use App\Models\Category;
 use App\Models\Course;
 use App\Models\Enrollment;
 use App\Models\Game;
+use App\Models\Payment;
 use App\Models\Player;
 use App\Models\Result;
 use App\Models\Team;
@@ -13,6 +14,7 @@ use App\Models\User;
 use App\Models\UserViewSetting;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class DatabaseSeeder extends Seeder
 {
@@ -35,6 +37,39 @@ class DatabaseSeeder extends Seeder
                 'role' => User::ROLE_STUDENT,
                 'password' => Hash::make('tensor2026'),
                 'email_verified_at' => now(),
+            ]
+        );
+
+        $proStudent = User::updateOrCreate(
+            ['email' => 'pro@tensoracademy.ai'],
+            [
+                'name' => 'Mateo Rojas',
+                'role' => User::ROLE_STUDENT,
+                'password' => Hash::make('tensor2026'),
+                'email_verified_at' => now(),
+            ]
+        );
+
+        Payment::updateOrCreate(
+            ['stripe_payment_intent_id' => 'pi_seed_pro_annual_2026'],
+            [
+                'uuid' => Str::uuid()->toString(),
+                'user_id' => $proStudent->id,
+                'course_id' => null,
+                'customer_name' => 'Mateo Rojas',
+                'customer_email' => 'pro@tensoracademy.ai',
+                'plan' => 'annual',
+                'item_name' => 'Tensor Academy Plan Pro Anual',
+                'amount_cents' => 35000,
+                'currency' => 'eur',
+                'status' => 'succeeded',
+                'stripe_mode' => 'simulator',
+                'stripe_customer_id' => 'cus_seed_pro_2026',
+                'stripe_checkout_session_id' => 'cs_seed_pro_annual_2026',
+                'stripe_charge_id' => 'ch_seed_pro_annual_2026',
+                'card_brand' => 'visa',
+                'card_last4' => '4242',
+                'paid_at' => now(),
             ]
         );
 
@@ -92,6 +127,24 @@ class DatabaseSeeder extends Seeder
                 $cat
             );
         }
+
+        $categoryCoverMap = [
+            'fundamentos-de-machine-learning' => 'img/courses/machine-learning.jpg',
+            'deep-learning-redes-neuronales' => 'img/courses/deep-learning.jpg',
+            'nlp-modelos-de-lenguaje-llms' => 'img/courses/nlp-llms.jpg',
+            'computer-vision' => 'img/courses/computer-vision.jpg',
+            'mlops-ingenieria-de-ia' => 'img/courses/mlops.jpg',
+            'ciencia-de-datos-estadistica' => 'img/courses/data-science.jpg',
+        ];
+
+        $defaultVideos = [
+            'fundamentos-de-machine-learning' => 'https://www.youtube.com/embed/i_LwzRVP7bg',
+            'deep-learning-redes-neuronales' => 'https://www.youtube.com/embed/V_xro1bcAuA',
+            'nlp-modelos-de-lenguaje-llms' => 'https://www.youtube.com/embed/zjkBMFhNj_g',
+            'computer-vision' => 'https://www.youtube.com/embed/oXlwWbU8l2o',
+            'mlops-ingenieria-de-ia' => 'https://www.youtube.com/embed/06-AZXmwHjo',
+            'ciencia-de-datos-estadistica' => 'https://www.youtube.com/embed/fNk_zzaMoSs',
+        ];
 
         // 18 cursos: 3 por cada especialización (1 Beginner, 1 Intermediate, 1 Advanced) => 6 cursos por nivel
         $coursesData = [
@@ -419,6 +472,72 @@ class DatabaseSeeder extends Seeder
             $categorySlug = $courseItem['category'];
             unset($courseItem['category']);
             $courseItem['category_id'] = $categories[$categorySlug]->id;
+            $courseItem['image'] = $categoryCoverMap[$categorySlug];
+            $courseItem['video_url'] = $courseItem['video_url'] ?: $defaultVideos[$categorySlug];
+
+            $levelPrereq = match ($courseItem['level']) {
+                'Beginner' => 'Nociones básicas de programación y lógica matemática.',
+                'Intermediate' => 'Experiencia práctica con Python, NumPy y fundamentos de Machine Learning.',
+                default => 'Sólida base en Python, cálculo/álgebra lineal y entrenamiento de modelos en GPU.',
+            };
+
+            $courseItem['summary'] = $courseItem['description'] . " Programa de {$courseItem['duration_weeks']} semanas ({$courseItem['hours']}h prácticas) dirigido por {$courseItem['instructor']} con stack {$courseItem['tech_stack']}.";
+            $courseItem['prerequisites'] = $levelPrereq;
+            $courseItem['learning_outcomes'] = implode("\n", [
+                "Dominar los fundamentos teóricos y matemáticos de {$courseItem['name']}.",
+                "Implementar pipelines completos y reproducibles utilizando {$courseItem['tech_stack']}.",
+                'Evaluar modelos con métricas rigurosas, validación cruzada y control de sobreajuste.',
+                'Desplegar un proyecto final evaluable listo para portafolio profesional.',
+            ]);
+
+            $modules = explode("\n", $courseItem['syllabus']);
+            $firstModule = $modules[0] ?? 'Módulo 1: Fundamentos y arquitectura';
+            $secondModule = $modules[1] ?? 'Módulo 2: Implementación práctica';
+
+            $courseItem['detailed_content'] = <<<MD
+## 1. Arquitectura y Fundamentos ({$firstModule})
+En esta unidad inicial analizamos en profundidad la formulación matemática, el flujo de datos y las decisiones de arquitectura detrás de **{$courseItem['name']}**. Trabajarás directamente con datasets curados y métricas de referencia para diagnosticar sesgo, varianza y fugas de datos desde el primer experimento.
+
+Puntos clave de estudio:
+- Diseño de particiones reproducibles (Train / Validation / Test) sin *data leakage*.
+- Selección de funciones de pérdida y métricas alineadas al objetivo real de negocio.
+- Perfilado de rendimiento y complejidad computacional en CPU/GPU.
+
+## 2. Laboratorio Práctico ({$secondModule})
+Pasamos de la teoría al código con una implementación modular en **{$courseItem['tech_stack']}**:
+
+```python
+# Pipeline reproducible — {$courseItem['name']}
+from dataclasses import dataclass
+import numpy as np
+
+@dataclass
+class ExperimentConfig:
+    seed: int = 42
+    learning_rate: float = 3e-4
+    batch_size: int = 64
+
+def evaluate_predictions(y_true: np.ndarray, y_pred: np.ndarray) -> dict:
+    rmse = float(np.sqrt(np.mean((y_true - y_pred) ** 2)))
+    mae = float(np.mean(np.abs(y_true - y_pred)))
+    return {"rmse": round(rmse, 4), "mae": round(mae, 4)}
+```
+
+## 3. Optimización, Benchmark y Proyecto Final
+En la fase final del curso compararás tu modelo base frente a arquitecturas avanzadas de **{$courseItem['instructor']}**, registrarás experimentos reproducibles y prepararás el artefacto final para evaluación en los benchmarks de Tensor Academy.
+
+Checklist del proyecto entregable:
+1. Notebook documentado con análisis exploratorio y justificación de hiperparámetros.
+2. Script reproducible de entrenamiento e inferencia con semilla fija.
+3. Reporte de métricas finales, latencia y análisis de errores.
+MD;
+
+            $courseItem['lab_resources'] = implode("\n", [
+                "Notebook 01 — Fundamentos y baseline reproducible ({$courseItem['slug']}-01.ipynb)",
+                "Notebook 02 — Entrenamiento, ajuste de hiperparámetros y evaluación ({$courseItem['slug']}-02.ipynb)",
+                "Dataset oficial Tensor Academy & Script de Benchmark ({$courseItem['slug']}-dataset.parquet)",
+                'Plantilla de proyecto final y guía de despliegue en producción (README + Dockerfile)',
+            ]);
 
             $courses[$courseItem['slug']] = Course::updateOrCreate(
                 ['slug' => $courseItem['slug']],
@@ -577,8 +696,9 @@ class DatabaseSeeder extends Seeder
             [
                 'name' => 'Lucía',
                 'last_name' => 'Fernández',
-                'email' => 'lucia.fernandez@tensoracademy.ai',
+                'email' => 'estudiante@tensoracademy.ai',
                 'age' => 24,
+                'image' => 'img/students/lucia.jpg',
                 'position' => 'student',
                 'nif' => 'TA-2026-001',
                 'team_id' => $teams['gradient-descent-lab']->id,
@@ -587,8 +707,9 @@ class DatabaseSeeder extends Seeder
             [
                 'name' => 'Mateo',
                 'last_name' => 'Rojas',
-                'email' => 'mateo.rojas@tensoracademy.ai',
+                'email' => 'pro@tensoracademy.ai',
                 'age' => 27,
+                'image' => 'img/students/mateo.jpg',
                 'position' => 'student',
                 'nif' => 'TA-2026-002',
                 'team_id' => $teams['tokenizers-united']->id,
@@ -599,6 +720,7 @@ class DatabaseSeeder extends Seeder
                 'last_name' => 'Castro',
                 'email' => 'valeria.castro@tensoracademy.ai',
                 'age' => 22,
+                'image' => 'img/students/valeria.jpg',
                 'position' => 'student',
                 'nif' => 'TA-2026-003',
                 'team_id' => $teams['vision-transformers-squad']->id,
@@ -609,6 +731,7 @@ class DatabaseSeeder extends Seeder
                 'last_name' => 'Herrera',
                 'email' => 'diego.herrera@tensoracademy.ai',
                 'age' => 29,
+                'image' => 'img/students/diego.jpg',
                 'position' => 'student',
                 'nif' => 'TA-2026-004',
                 'team_id' => $teams['kubeml-ops']->id,
@@ -619,6 +742,7 @@ class DatabaseSeeder extends Seeder
                 'last_name' => 'Vega',
                 'email' => 'camila.vega@tensoracademy.ai',
                 'age' => 25,
+                'image' => 'img/students/camila.jpg',
                 'position' => 'student',
                 'nif' => 'TA-2026-005',
                 'team_id' => $teams['bayesian-minds']->id,
@@ -629,6 +753,7 @@ class DatabaseSeeder extends Seeder
                 'last_name' => 'Navarro',
                 'email' => 'andres.navarro@tensoracademy.ai',
                 'age' => 26,
+                'image' => 'img/students/andres.jpg',
                 'position' => 'student',
                 'nif' => 'TA-2026-006',
                 'team_id' => $teams['scikit-boosters']->id,
@@ -692,9 +817,10 @@ class DatabaseSeeder extends Seeder
 
         if (Enrollment::count() === 0) {
             Enrollment::create([
+                'user_id' => $proStudent->id,
                 'course_id' => $courses['deep-learning-desde-cero-con-pytorch']->id,
-                'student_name' => 'Lucía Fernández',
-                'student_email' => 'lucia.fernandez@tensoracademy.ai',
+                'student_name' => 'Mateo Rojas',
+                'student_email' => 'pro@tensoracademy.ai',
                 'plan' => 'annual',
                 'status' => 'active',
             ]);

@@ -5,12 +5,13 @@ namespace App\Http\Controllers;
 use App\Models\Course;
 use App\Models\Enrollment;
 use App\Models\Payment;
+use App\Services\CourseAccessService;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
-    public function __invoke(Request $request): View
+    public function __invoke(Request $request, CourseAccessService $accessService): View
     {
         $user = $request->user();
 
@@ -36,9 +37,13 @@ class DashboardController extends Controller
             ->take(5)
             ->get();
 
+        $userImages = $user->images()->latest()->get();
+        $activePlanLabel = $accessService->activePlanLabel($user);
+        $hasPaidPlan = $accessService->hasGlobalPaidPlan($user) || $user->isAdmin();
+
         $googleEnabled = filled(config('services.google.client_id')) && filled(config('services.google.client_secret'));
         $githubEnabled = filled(config('services.github.client_id')) && filled(config('services.github.client_secret'));
 
-        return view('dashboard', compact('user', 'enrollments', 'recommendedCourses', 'payments', 'googleEnabled', 'githubEnabled'));
+        return view('dashboard', compact('user', 'enrollments', 'recommendedCourses', 'payments', 'userImages', 'activePlanLabel', 'hasPaidPlan', 'googleEnabled', 'githubEnabled'));
     }
 }

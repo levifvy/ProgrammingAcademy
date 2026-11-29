@@ -3,11 +3,11 @@
 @section('title', 'Nuevo Curso ML')
 
 @section('content')
-<div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+<div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
     <h1 class="text-3xl font-extrabold text-white mb-2">Crear Curso de Machine Learning</h1>
-    <p class="text-sm text-slate-400 mb-8">Agrega un nuevo programa al catálogo de Tensor Academy.</p>
+    <p class="text-sm text-slate-400 mb-8">Agrega un nuevo programa con portada realista y contenido técnico para suscriptores.</p>
 
-    <form action="{{ route('courses.store') }}" method="POST" class="space-y-6 rounded-2xl border border-slate-800 bg-slate-900/70 p-8">
+    <form action="{{ route('courses.store') }}" method="POST" enctype="multipart/form-data" class="space-y-6 surface-card p-6 sm:p-8">
         @csrf
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
             <div class="sm:col-span-2">
@@ -59,20 +59,52 @@
             </div>
 
             <div class="sm:col-span-2">
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">Imagen de portada personalizada (opcional)</label>
+                <input type="file" name="image_file" accept="image/jpeg,image/png,image/webp"
+                       class="block w-full text-xs text-slate-300 file:mr-3 file:rounded-xl file:border-0 file:bg-indigo-600/20 file:px-4 file:py-2 file:text-xs file:font-semibold file:text-indigo-300 hover:file:bg-indigo-600 hover:file:text-white">
+            </div>
+
+            <div class="sm:col-span-2">
                 <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">Stack Tecnológico (separado por comas)</label>
                 <input type="text" name="tech_stack" value="{{ old('tech_stack', 'Python, PyTorch, Scikit-Learn') }}"
                        class="w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-2.5 text-sm text-white focus:border-indigo-500 focus:outline-none">
             </div>
 
             <div class="sm:col-span-2">
-                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">Descripción</label>
-                <textarea name="description" rows="4" required class="w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-2.5 text-sm text-white focus:border-indigo-500 focus:outline-none">{{ old('description') }}</textarea>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">Descripción corta (referencia pública)</label>
+                <textarea name="description" rows="3" required class="w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-2.5 text-sm text-white focus:border-indigo-500 focus:outline-none">{{ old('description') }}</textarea>
+            </div>
+
+            <div class="sm:col-span-2">
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">Resumen de referencia</label>
+                <textarea name="summary" rows="2" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-2.5 text-sm text-white focus:border-indigo-500 focus:outline-none">{{ old('summary') }}</textarea>
+            </div>
+
+            <div class="sm:col-span-2">
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">Prerrequisitos</label>
+                <input type="text" name="prerequisites" value="{{ old('prerequisites') }}"
+                       class="w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-2.5 text-sm text-white focus:border-indigo-500 focus:outline-none">
+            </div>
+
+            <div class="sm:col-span-2">
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">Resultados de aprendizaje (uno por línea)</label>
+                <textarea name="learning_outcomes" rows="3" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-2.5 text-sm text-white focus:border-indigo-500 focus:outline-none">{{ old('learning_outcomes') }}</textarea>
             </div>
 
             <div class="sm:col-span-2">
                 <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">Temario (un módulo por línea)</label>
-                <textarea name="syllabus" rows="5" placeholder="Módulo 1: ...&#10;Módulo 2: ..."
+                <textarea name="syllabus" rows="4" placeholder="Módulo 1: ...&#10;Módulo 2: ..."
                           class="w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-2.5 text-sm text-white focus:border-indigo-500 focus:outline-none">{{ old('syllabus') }}</textarea>
+            </div>
+
+            <div class="sm:col-span-2">
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">Contenido detallado para suscriptores (usa "## Título" para secciones)</label>
+                <textarea name="detailed_content" rows="6" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-2.5 text-sm text-white focus:border-indigo-500 focus:outline-none">{{ old('detailed_content') }}</textarea>
+            </div>
+
+            <div class="sm:col-span-2">
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">Recursos y Notebooks de laboratorio (uno por línea)</label>
+                <textarea name="lab_resources" rows="3" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-2.5 text-sm text-white focus:border-indigo-500 focus:outline-none">{{ old('lab_resources') }}</textarea>
             </div>
 
             <div class="sm:col-span-2 flex items-center gap-3">

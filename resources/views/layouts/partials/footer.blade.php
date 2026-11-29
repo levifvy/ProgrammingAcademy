@@ -1,9 +1,9 @@
-<footer class="border-t border-slate-800/80 bg-slate-950 mt-20">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
-            <div class="md:col-span-2">
+<footer class="border-t border-slate-800/80 bg-slate-950/90 mt-16 sm:mt-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+            <div class="sm:col-span-2">
                 <div class="flex items-center gap-3">
-                    <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 via-violet-500 to-cyan-400">
+                    <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 via-violet-500 to-cyan-400 shadow-md shadow-indigo-500/20">
                         <svg class="h-5 w-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/>
                         </svg>
@@ -23,7 +23,7 @@
                 <ul class="mt-4 space-y-2.5 text-sm text-slate-400">
                     <li><a href="{{ route('courses.index') }}" class="hover:text-indigo-300 transition">Catálogo de Cursos ML</a></li>
                     <li><a href="{{ route('categories.index') }}" class="hover:text-indigo-300 transition">Rutas de Especialización</a></li>
-                    <li><a href="{{ route('games.index') }}" class="hover:text-indigo-300 transition">Competiciones & Benchmarks</a></li>
+                    <li><a href="{{ route('games.index') }}" class="hover:text-indigo-300 transition">Competiciones &amp; Benchmarks</a></li>
                     <li><a href="{{ route('results.index') }}" class="hover:text-indigo-300 transition">Leaderboard de Equipos</a></li>
                     <li><a href="{{ route('plans') }}" class="hover:text-indigo-300 transition">Planes de Suscripción</a></li>
                 </ul>
@@ -33,14 +33,13 @@
                 <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-300">Academia</h3>
                 <ul class="mt-4 space-y-2.5 text-sm text-slate-400">
                     <li><a href="{{ route('about') }}" class="hover:text-indigo-300 transition">Sobre Tensor Academy</a></li>
-                    <li><a href="{{ route('ourteam') }}" class="hover:text-indigo-300 transition">Fundador</a></li>
                     <li><a href="{{ route('players.index') }}" class="hover:text-indigo-300 transition">Comunidad de Estudiantes</a></li>
                     <li><a href="{{ route('contactUs.index') }}" class="hover:text-indigo-300 transition">Contacto</a></li>
                 </ul>
             </div>
         </div>
 
-        <div class="mt-10 pt-6 border-t border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+        <div class="mt-10 pt-6 border-t border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500 text-center sm:text-left">
             <p>&copy; {{ date('Y') }} Tensor Academy. Todos los derechos reservados.</p>
             <p>Barcelona &middot; Formación Global en Inteligencia Artificial</p>
         </div>
