@@ -6,38 +6,36 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::create('players', function (Blueprint $table) {
             $table->id();
             $table->string('name');
             $table->string('last_name');
+            $table->string('email')->nullable();
             $table->integer('age');
             $table->string('image')->nullable();
-            $table->enum('position', [
-                'student'
-            ]);
+            $table->string('position')->default('student');
             $table->string('nif')->unique();
-            
+
             $table->foreignId('team_id')
                 ->nullable()
                 ->constrained('teams')
                 ->onUpdate('cascade')
-                ->onDelete('cascade');
+                ->onDelete('set null');
+
+            $table->foreignId('course_id')
+                ->nullable()
+                ->constrained('courses')
+                ->onUpdate('cascade')
+                ->onDelete('set null');
 
             $table->timestamps();
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('players');
     }
 };
-

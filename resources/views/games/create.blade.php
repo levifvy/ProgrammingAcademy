@@ -1,103 +1,66 @@
 @extends('layouts.plantilla')
 
-@section('title', 'Game.create')
+@section('title', 'Nueva Competición ML')
 
 @section('content')
-<div class="bg-gradient-to-b from-black to-purple-500 h-screen flex items-center justify-center px-6">
-    <div class="container mx-auto">
-        <div class="space-y-4 text-center">
-            <h2 class="mb-8 text-3xl text-cyan-300 font-bold">Create Competition</h2>
+<div class="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <h1 class="text-3xl font-extrabold text-white mb-2">Crear Competición ML</h1>
+    <p class="text-sm text-slate-400 mb-8">Configura un enfrentamiento técnico de modelos entre dos equipos.</p>
+
+    <form action="{{ route('games.store') }}" method="POST" class="space-y-5 rounded-2xl border border-slate-800 bg-slate-900/70 p-8">
+        @csrf
+        <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">Título del Reto</label>
+            <input type="text" name="title" required value="{{ old('title') }}" placeholder="Ej. Multimodal Vision Benchmark 2026"
+                   class="w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-2.5 text-sm text-white focus:border-indigo-500 focus:outline-none">
         </div>
-        <form action="{{ route('games.store') }}" method="post" onsubmit="return validateForm()" class="bg-white rounded-lg shadow-lg p-6">
-            @csrf
-            <div class="relative">
-                <label for="category_id" class="form-control @error('category_id') is-invalid @enderror text-white">{{ __('Category:') }}</label><br>
-                <select name="category_id" id="category_id" class="group h-10 px-6 border-2 border-gray-300 rounded-lg transition duration-300 hover:border-blue-400 focus:bg-blue-50 active:bg-blue-100 w-full" required>
-                    <option value="" disabled selected>Select one category</option>
-                    @foreach($categories as $category)
+        <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">Especialización</label>
+            <select name="category_id" required class="w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-2.5 text-sm text-white">
+                @foreach ($categories as $category)
                     <option value="{{ $category->id }}">{{ $category->name }}</option>
+                @endforeach
+            </select>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">Equipo 1</label>
+                <select name="team1_id" required class="w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-2.5 text-sm text-white">
+                    @foreach ($teams as $team)
+                        <option value="{{ $team->id }}">{{ $team->name }}</option>
                     @endforeach
                 </select>
-                @error('category_id')
-                <span class="invalid-feedback" role="alert">
-                    <strong>{{ $message }}</strong>
-                </span>
-                @enderror
-            </div><br>
-            <div class="form-group">
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-left">
-                    <div class="relative">
-                        <label for="team1_id" class="form-control @error('team1_id') is-invalid @enderror text-white text-left">{{ __('Local Team:') }}</label><br>
-                        <select name="team1_id" id="team1_id" class="group h-10 px-6 border-2 border-gray-300 rounded-lg transition duration-300 hover:border-blue-400 focus:bg-blue-50 active:bg-blue-100 w-full" required>
-                            <option value="" disabled selected>--------------- Select a team 1 ---------------</option>
-                            @foreach($teams as $team)
-                            <option value="{{ $team->id }}" data-category="{{ $team->category->id }}">{{ $team->name }} -> {{ $team->category->name }}</option>
-                            @endforeach
-                        </select>
-                        @error('team1_id')
-                        <span class="invalid-feedback" role="alert">
-                            <strong>{{ $message }}</strong>
-                        </span>
-                        @enderror
-                    </div>
-                    <div class="relative">
-                        <label for="team2_id" class="form-control @error('team2_id') is-invalid @enderror text-white">{{ __('Visiting Team:') }}</label><br>
-                        <select name="team2_id" id="team2_id" class="group h-10 px-6 border-2 border-gray-300 rounded-lg transition duration-300 hover:border-blue-400 focus:bg-blue-50 active:bg-blue-100 w-full" required>
-                            <option value="" disabled selected>--------------- Select a team 2 ---------------</option>
-                            @foreach($teams as $team)
-                            <option value="{{ $team->id }}" data-category="{{ $team->category->id }}">{{ $team->name }} -> {{ $team->category->name }}</option>
-                            @endforeach
-                        </select>
-                        @error('team2_id')
-                        <span class="invalid-feedback" role="alert">
-                            <strong>{{ $message }}</strong>
-                        </span>
-                        @enderror
-                    </div>
-                    <div class="col-span-2 sm:col-span-1">
-                        <label for="game_date" class="text-white">Date:</label>
-                        <input type="datetime-local" name="game_date" id="game_date" class="w-full">
-                    </div>
-                    <div class="col-span-2 flex justify-center sm:justify-end mt-4 sm:mt-0">
-                        <button type="submit" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 border border-blue-700 rounded">
-                            Create
-                        </button>
-                    </div>
-                </div>
             </div>
-        </form>
-    </div>
+            <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">Equipo 2</label>
+                <select name="team2_id" required class="w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-2.5 text-sm text-white">
+                    @foreach ($teams as $team)
+                        <option value="{{ $team->id }}">{{ $team->name }}</option>
+                    @endforeach
+                </select>
+            </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">Dataset</label>
+                <input type="text" name="dataset_name" value="{{ old('dataset_name', 'TensorBench-2026') }}"
+                       class="w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-2.5 text-sm text-white">
+            </div>
+            <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">Métrica</label>
+                <input type="text" name="metric" required value="{{ old('metric', 'F1-Score') }}"
+                       class="w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-2.5 text-sm text-white">
+            </div>
+        </div>
+        <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">Fecha</label>
+            <input type="datetime-local" name="game_date" value="{{ old('game_date', now()->format('Y-m-d\TH:i')) }}"
+                   class="w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-2.5 text-sm text-white">
+        </div>
+        <div class="flex justify-end gap-3 pt-4 border-t border-slate-800">
+            <a href="{{ route('games.index') }}" class="rounded-xl border border-slate-700 px-5 py-2.5 text-sm font-semibold text-slate-300">Cancelar</a>
+            <button type="submit" class="rounded-xl bg-indigo-600 px-6 py-2.5 text-sm font-semibold text-white hover:bg-indigo-500">Crear Competición</button>
+        </div>
+    </form>
 </div>
-
-<script>
-    function validateForm() {
-        var categorySelect = document.getElementById('category_id');
-        var selectedCategory = categorySelect.options[categorySelect.selectedIndex].value;
-        var team1Select = document.getElementById('team1_id');
-        var team2Select = document.getElementById('team2_id');
-        var team1Category = team1Select.options[team1Select.selectedIndex].getAttribute('data-category');
-        var team2Category = team2Select.options[team2Select.selectedIndex].getAttribute('data-category');
-        var team1Name = team1Select.options[team1Select.selectedIndex].text.split(" -> ")[0];
-        var team2Name = team2Select.options[team2Select.selectedIndex].text.split(" -> ")[0];
-        var team1Id = team1Select.options[team1Select.selectedIndex].value;
-        var team2Id = team2Select.options[team2Select.selectedIndex].value;
-
-        if (team1Category !== selectedCategory || team2Category !== selectedCategory) {
-            alert("Warning: The selected teams have different categories than the chosen category.");
-            return false; // Prevent form submission
-        }
-
-        if (team1Id === team2Id) {
-            alert("Warning: Two teams with the same ID cannot be selected.");
-            return false; // Prevent form submission
-        }
-
-        if (team1Name === team2Name) {
-            alert("Warning: Two teams with the same name cannot be selected.");
-            return false; // Prevent form submission
-        }
-
-        return true; 
-    }
-</script>
 @endsection

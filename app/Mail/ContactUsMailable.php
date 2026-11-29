@@ -3,7 +3,6 @@
 namespace App\Mail;
 
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
@@ -13,43 +12,27 @@ class ContactUsMailable extends Mailable
 {
     use Queueable, SerializesModels;
 
-    //public $subject = "Informacion de contacto";
+    public array $contacto;
 
-    public $contact;
-
-    /**
-     * Create a new message instance.
-     */
-    public function __construct($contact)
+    public function __construct(array $contacto)
     {
-        $this->contact = $contact;
+        $this->contacto = $contacto;
     }
 
-    /**
-     * Get the message envelope.
-     */
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Contact information',
+            subject: 'Tensor Academy — ' . ($this->contacto['subject'] ?? 'Nuevo mensaje de contacto'),
         );
     }
 
-    /**
-     * Get the message content definition.
-     */
     public function content(): Content
     {
         return new Content(
-            view: 'emails.ContactUs',
+            view: 'emails.contactUs',
         );
     }
 
-    /**
-     * Get the attachments for the message.
-     *
-     * @return array<int, \Illuminate\Mail\Mailables\Attachment>
-     */
     public function attachments(): array
     {
         return [];

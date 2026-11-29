@@ -2,130 +2,120 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Course;
-use App\Models\Team;
-use App\Models\Category;
-use Illuminate\Http\Request;
 use App\Http\Requests\StoreCourse;
-
-use App\Http\Requests\Storeteam;
+use App\Models\Category;
+use App\Models\Course;
+use App\Models\Enrollment;
+use Illuminate\Http\Request;
 use Illuminate\Support\Str;
-use Illuminate\Support\Facades\DB;
 
 class CourseController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $courses = Course::orderBy('name', 'asc')->paginate(50);
-        return view('courses.index', compact('courses'));
+        $query = Course::with('category');
+
+        if ($request->filled('search')) {
+            $search = $request->string('search')->trim()->toString();
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                    ->orWhere('description', 'like', "%{$search}%")
+                    ->orWhere('tech_stack', 'like', "%{$search}%");
+            });
+        }
+
+        if ($request->filled('category')) {
+            $query->where('category_id', $request->integer('category'));
+        }
+
+        if ($request->filled('level')) {
+            $query->where('level', $request->string('level')->toString());
+        }
+
+        $courses = $query->orderByDesc('is_featured')->orderBy('name')->paginate(12)->withQueryString();
+        $categories = Category::withCount('courses')->orderBy('name')->get();
+
+        return view('courses.index', compact('courses', 'categories'));
     }
-    
-    public function create(){
-        $categories = Category::all();
-        Category::pluck('name', 'id');
+
+    public function create()
+    {
+        $categories = Category::orderBy('name')->get();
+
         return view('courses.create', compact('categories'));
     }
-    
+
     public function store(StoreCourse $request)
     {
-        $validatedData = $request->validated();
-        $course = new Course();
-        $course->category_id = $validatedData['category_id'];
-        $course->name = $validatedData['name'];
-        $course->description = $validatedData['description'];
-        $course->slug = Str::slug($validatedData['name']);
-        $course->save();
-        return redirect()->route('courses.show', $course);
-    }
-    
-    public function show(Course $course){
-        return view('courses.show', compact('course'));
+        $data = $request->validated();
+        $data['slug'] = Str::slug($data['name']);
+        $data['is_featured'] = $request->boolean('is_featured');
+
+        $course = Course::create($data);
+
+        return redirect()->route('courses.show', $course)
+            ->with('success', 'Curso de Machine Learning creado correctamente.');
     }
 
-    public function edit(Course $course){
-        $categories = Category::all();
-        Category::pluck('name', 'id');
-        $courses = Course::all();
-        Course::pluck('name', 'id');
-        return view('courses.edit', compact('course', 'categories', 'courses'));
+    public function show(Course $course)
+    {
+        $course->load(['category', 'enrollments']);
+        $relatedCourses = Course::with('category')
+            ->where('category_id', $course->category_id)
+            ->where('id', '!=', $course->id)
+            ->take(3)
+            ->get();
+
+        return view('courses.show', compact('course', 'relatedCourses'));
     }
 
-    public function update(Request $request, Course $course){
-        $course->category_id = $request->category_id;
-        $course->name = $request->name;
-        $course->description = $request->description;
-    
-        $course->save();
+    public function edit(Course $course)
+    {
+        $categories = Category::orderBy('name')->get();
 
-        return redirect()->route('courses.show', $course);
+        return view('courses.edit', compact('course', 'categories'));
     }
 
-    public function destroy(Course $course){
+    public function update(StoreCourse $request, Course $course)
+    {
+        $data = $request->validated();
+        $data['slug'] = Str::slug($data['name']);
+        $data['is_featured'] = $request->boolean('is_featured');
+
+        $course->update($data);
+
+        return redirect()->route('courses.show', $course)
+            ->with('success', 'Curso actualizado correctamente.');
+    }
+
+    public function destroy(Course $course)
+    {
         $course->delete();
-        return redirect()->route('courses.index');
+
+        return redirect()->route('courses.index')
+            ->with('success', 'Curso eliminado correctamente.');
     }
 
-    public function storeResults(Request $request)
+    public function enroll(Request $request, Course $course)
     {
-        $rules = [
-            'course_id1' => 'required|exists:courses,id',
-            'category_id1' => 'required|exists:categories,id',
-            'goals1' => 'integer',
-            'fouls_commited1' => 'integer',
-            'fouls_received1' => 'integer',
-            'red_cards1' => 'integer',
-            'yellow_cards1' => 'integer',
-            'course_id2' => 'required|exists:courses,id',
-            'category_id2' => 'required|exists:categories,id',
-            'goals2' => 'integer',
-            'fouls_commited2' => 'integer',
-            'fouls_received2' => 'integer',
-            'red_cards2' => 'integer',
-            'yellow_cards2' => 'integer',
-        ];
+        $validated = $request->validate([
+            'student_name' => ['required', 'string', 'max:120'],
+            'student_email' => ['required', 'email', 'max:255'],
+            'plan' => ['required', 'in:monthly,annual,single'],
+        ]);
 
-        $validatedData = $request->validate($rules);
+        Enrollment::create([
+            'user_id' => $request->user()?->id,
+            'course_id' => $course->id,
+            'student_name' => $validated['student_name'],
+            'student_email' => $validated['student_email'],
+            'plan' => $validated['plan'],
+            'status' => 'active',
+        ]);
 
-        $course1 = Course::find($validatedData['course_id1']);
-        $course2 = Course::find($validatedData['course_id2']);
+        $course->increment('students_count');
 
-        // Increment course1 stats
-        $course1->goals += $validatedData['goals1'];
-        $course1->fouls_commited += $validatedData['fouls_commited1'];
-        $course1->fouls_received += $validatedData['fouls_received1'];
-        $course1->red_cards += $validatedData['red_cards1'];
-        $course1->yellow_cards += $validatedData['yellow_cards1'];
-        $course1->match_results += $this->calculateMatchResult($validatedData['goals1'], $validatedData['goals2']);
-        $course1->score = $this->calculateScore($course1);
-        $course1->save();
-
-        // Increment course2 stats
-        $course2->goals += $validatedData['goals2'];
-        $course2->fouls_commited += $validatedData['fouls_commited2'];
-        $course2->fouls_received += $validatedData['fouls_received2'];
-        $course2->red_cards += $validatedData['red_cards2'];
-        $course2->yellow_cards += $validatedData['yellow_cards2'];
-        $course2->match_results += $this->calculateMatchResult($validatedData['goals2'], $validatedData['goals1']);
-        $course2->score = $this->calculateScore($course2);
-        $course2->save();
-
-        return redirect()->route('results.index')->with('success', 'Results created successfully');
+        return redirect()->route('courses.show', $course)
+            ->with('success', "¡Inscripción confirmada en {$course->name}! Bienvenido a Tensor Academy.");
     }
-
-    private function calculateMatchResult($goals1, $goals2)
-    {
-        if ($goals1 > $goals2) {
-            return 1; // Course 1 wins
-        } elseif ($goals1 < $goals2) {
-            return -1; // Course 2 wins
-        } else {
-            return 0; // Draw
-        }
-    }
-
-    private function calculateScore($course)
-    {
-        return ($course->goals * 5) - ($course->fouls_commited * 2) - ($course->red_cards * 4) - ($course->yellow_cards * 3) + ($course->match_results * 10);
-    }
-
 }

@@ -1,44 +1,48 @@
 @extends('layouts.plantilla')
 
-@section('title', 'Teams')
+@section('title', 'Equipos de Investigación ML')
 
 @section('content')
-<div class="bg-gradient-to-b from-purple-950 via-cyan-400 to-red-500 min-h-screen">
-    <div class="relative py-16 bg-transparent">
-        <div class="relative container m-auto px-6 text-gray-500 md:px-12 xl:px-40">
-            <div class="m-auto md:w-8/12 lg:w-6/12 xl:w-6/12">
-                <div class="rounded-xl bg-white shadow-xl">
-                    <div class="p-6 sm:p-16">
-                        <div class="space-y-4">
-                            <h2 class="mb-8 text-2xl text-cyan-900 font-bold">List of Teams:</h2>
-                        </div>
-                        <div class="mt-4 grid space-y-4">
-                            <a href="{{ route('teams.create') }}" class="group h-12 px-6 border-2 border-gray-300 rounded-full transition duration-300 hover:border-blue-400 focus:bg-blue-50 active:bg-blue-400 flex items-center justify-center bg-blue-400 text-white font-bold hover:bg-black">
-                                <span class="block w-max tracking-wide text-sm sm:text-base">Create New Team</span>
-                            </a>
-                        </div>
-                        
-                        <div class="mt-8">
-                            <ul class="divide-y divide-gray-200">
-                                @foreach ($teams as $team)
-                                    <li class="py-4">
-                                        <div class="flex items-center space-x-4">
-                                            <div class="flex-1">
-                                                <p class="text-lg font-semibold text-gray-900">{{ $team->name }}</p>
-                                                <p class="text-sm text-gray-500">{{ $team->description }}</p>
-                                            </div>
-                                            <div class="flex-none">
-                                                <a href="{{ route('teams.show', $team) }}" class="text-blue-500 hover:text-blue-600">View</a>
-                                            </div>
-                                        </div>
-                                    </li>
-                                @endforeach
-                            </ul>
-                        </div>
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+        <div>
+            <p class="text-xs font-mono uppercase tracking-widest text-cyan-400">Comunidad de Investigación</p>
+            <h1 class="mt-2 text-3xl sm:text-4xl font-extrabold text-white">Equipos de Machine Learning</h1>
+            <p class="mt-2 text-slate-400">Colabora en laboratorios, entrena modelos y compite en los benchmarks de Tensor Academy.</p>
+        </div>
+        <a href="{{ route('teams.create') }}" class="rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white hover:bg-indigo-500 transition shrink-0">
+            + Nuevo Equipo ML
+        </a>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        @foreach ($teams as $team)
+            <article class="flex flex-col rounded-2xl border border-slate-800 bg-slate-900/60 p-6 hover:border-indigo-500/50 transition">
+                <div class="flex items-center justify-between mb-3">
+                    <span class="rounded-lg bg-indigo-500/15 px-2.5 py-1 text-xs font-medium text-indigo-300">{{ $team->category->name }}</span>
+                    <span class="font-mono text-sm font-bold text-emerald-400">{{ $team->score }} pts</span>
+                </div>
+                <h2 class="text-xl font-bold text-white hover:text-indigo-300">
+                    <a href="{{ route('teams.show', $team) }}">{{ $team->name }}</a>
+                </h2>
+                <p class="mt-2 text-sm text-slate-400 flex-1">{{ $team->description }}</p>
+
+                <div class="mt-5 pt-4 border-t border-slate-800 grid grid-cols-3 gap-2 text-center text-xs">
+                    <div class="rounded-lg bg-slate-950/70 p-2">
+                        <span class="block font-mono font-bold text-white">{{ $team->accuracy_avg }}%</span>
+                        <span class="text-slate-500">Accuracy</span>
+                    </div>
+                    <div class="rounded-lg bg-slate-950/70 p-2">
+                        <span class="block font-mono font-bold text-white">{{ $team->models_submitted }}</span>
+                        <span class="text-slate-500">Modelos</span>
+                    </div>
+                    <div class="rounded-lg bg-slate-950/70 p-2">
+                        <span class="block font-mono font-bold text-white">{{ $team->players_count }}</span>
+                        <span class="text-slate-500">Miembros</span>
                     </div>
                 </div>
-            </div>
-        </div>
+            </article>
+        @endforeach
     </div>
 </div>
 @endsection

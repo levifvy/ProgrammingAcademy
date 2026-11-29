@@ -1,136 +1,61 @@
 @extends('layouts.plantilla')
 
-@section('template_title')
-    Create Player
-@endsection
+@section('title', 'Registrar Estudiante')
 
 @section('content')
-    <div class="flex justify-center p-2 bg-gradient-to-b from-purple-950 to-purple-400">
-        <div class="w-full sm:w-2/3 md:w-1/2 lg:w-1/3">
-            <div class="bg-white shadow-md rounded px-8 pt-6 pb-8 mb-4">
-                <h1 class="text-2xl font-bold mb-6 text-center text-gray-700">New Student</h1>
-                <form method="POST" action="{{ route('players.store') }}" enctype="multipart/form-data">
-                    @csrf
-                    <div class="mb-4">
-                        <label class="block text-gray-700 text-sm font-bold mb-2" for="name">
-                            Name:
-                        </label>
-                        <input
-                            class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline focus:border-blue-500 @error('name') border-red-500 @enderror"
-                            id="name"
-                            type="text"
-                            name="name"
-                            value="{{ old('name') }}"
-                            required
-                            autofocus
-                        >
-                        @error('name')
-                            <p class="text-red-500 text-xs italic">{{ $message }}</p>
-                        @enderror
-                    </div>
+<div class="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <h1 class="text-3xl font-extrabold text-white mb-6">Registrar Estudiante en Tensor Academy</h1>
 
-                    <div class="mb-4">
-                        <label class="block text-gray-700 text-sm font-bold mb-2" for="last_name">
-                            Last Name:
-                        </label>
-                        <input
-                            class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline focus:border-blue-500 @error('last_name') border-red-500 @enderror"
-                            id="last_name"
-                            type="text"
-                            name="last_name"
-                            value="{{ old('last_name') }}"
-                            required
-                        >
-                        @error('last_name')
-                            <p class="text-red-500 text-xs italic">{{ $message }}</p>
-                        @enderror
-                    </div>
-
-                    <div class="mb-4">
-                        <label class="block text-gray-700 text-sm font-bold mb-2" for="age">
-                            Age:
-                        </label>
-                        <input
-                            class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline focus:border-blue-500 @error('age') border-red-500 @enderror"
-                            id="age"
-                            type="number"
-                            name="age"
-                            value="{{ old('age') }}"
-                            required
-                        >
-                        @error('age')
-                            <p class="text-red-500 text-xs italic">{{ $message }}</p>
-                        @enderror
-                    </div>
-
-                    <!-- Hidden field for position -->
-                    <input type="hidden" name="position" value="student">
-
-                    <div class="mb-4">
-                        <label class="block text-gray-700 text-sm font-bold mb-2" for="nif">
-                            NIF:
-                        </label>
-                        <input
-                            class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline focus:border-blue-500 @error('nif') border-red-500 @enderror"
-                            id="nif"
-                            type="text"
-                            name="nif"
-                            value="{{ old('nif') }}"
-                            required
-                        >
-                        @error('nif')
-                            <p class="text-red-500 text-xs italic">{{ $message }}</p>
-                        @enderror
-                    </div>
-                    
-                    <div class="mb-4">
-                        <label class="block text-gray-700 text-sm font-bold mb-2" for="team_id">
-                            Team:
-                        </label>
-                        <select
-                            class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline focus:border-blue-500 @error('team_id') border-red-500 @enderror"
-                            id="team_id"
-                            name="team_id"
-                        >
-                            <option value="">Select Team:</option>
-                            @foreach($teams as $team)
-                                <option value="{{ $team->id }}" {{ old('team_id') == $team->id ? 'selected' : '' }}>{{ $team->name }}</option>
-                            @endforeach
-                        </select>
-                        <!-- Eliminado el mensaje de error -->
-                    </div>
-
-                    <div class="mb-4">
-                        <label class="block text-gray-700 text-sm font-bold mb-2" for="image">
-                            Image:
-                        </label>
-                        <input
-                            class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline focus:border-blue-500 @error('image') border-red-500 @enderror"
-                            id="image"
-                            type="file"
-                            name="image"
-                        >
-                        @error('image')
-                            <p class="text-red-500 text-xs italic">{{ $message }}</p>
-                        @enderror
-                    </div>
-
-                    <div class="flex items-center justify-between mt-6">
-                        <button
-                            class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline w-full sm:w-auto"
-                            type="submit"
-                        >
-                            Create
-                        </button>
-                        <a
-                            class="inline-block align-baseline font-bold text-sm text-blue-500 hover:text-blue-800 ml-4"
-                            href="{{ route('players.index') }}"
-                        >
-                            Cancel
-                        </a>
-                    </div>
-                </form>
+    <form action="{{ route('players.store') }}" method="POST" class="space-y-5 rounded-2xl border border-slate-800 bg-slate-900/70 p-8">
+        @csrf
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">Nombre</label>
+                <input type="text" name="name" required value="{{ old('name') }}" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-2.5 text-sm text-white">
+            </div>
+            <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">Apellidos</label>
+                <input type="text" name="last_name" required value="{{ old('last_name') }}" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-2.5 text-sm text-white">
             </div>
         </div>
-    </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="sm:col-span-2">
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">Email</label>
+                <input type="email" name="email" value="{{ old('email') }}" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-2.5 text-sm text-white">
+            </div>
+            <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">Edad</label>
+                <input type="number" name="age" min="14" max="100" required value="{{ old('age', 22) }}" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-2.5 text-sm text-white">
+            </div>
+        </div>
+        <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">ID / NIF</label>
+            <input type="text" name="nif" required value="{{ old('nif') }}" placeholder="Ej. TA-2026-099" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-2.5 text-sm text-white">
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">Curso ML</label>
+                <select name="course_id" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-2.5 text-sm text-white">
+                    <option value="">Ninguno</option>
+                    @foreach ($courses as $course)
+                        <option value="{{ $course->id }}">{{ $course->name }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">Equipo ML</label>
+                <select name="team_id" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-2.5 text-sm text-white">
+                    <option value="">Ninguno</option>
+                    @foreach ($teams as $team)
+                        <option value="{{ $team->id }}">{{ $team->name }}</option>
+                    @endforeach
+                </select>
+            </div>
+        </div>
+        <div class="flex justify-end gap-3 pt-4 border-t border-slate-800">
+            <a href="{{ route('players.index') }}" class="rounded-xl border border-slate-700 px-5 py-2.5 text-sm font-semibold text-slate-300">Cancelar</a>
+            <button type="submit" class="rounded-xl bg-indigo-600 px-6 py-2.5 text-sm font-semibold text-white hover:bg-indigo-500">Guardar Estudiante</button>
+        </div>
+    </form>
+</div>
 @endsection

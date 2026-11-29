@@ -1,16 +1,18 @@
 {
-    "name": "laravel/laravel",
+    "name": "tensor-academy/platform",
     "type": "project",
-    "description": "The Laravel Framework.",
-    "keywords": ["framework", "laravel"],
+    "description": "Tensor Academy - Machine Learning & AI Education Platform built with Laravel 13 and PHP 8.6.",
+    "keywords": ["laravel", "machine-learning", "ai", "academy", "tensor-academy"],
     "license": "MIT",
     "require": {
         "php": "^8.3",
         "guzzlehttp/guzzle": "^7.9",
         "laravel/framework": "^13.0",
         "laravel/sanctum": "^4.0",
+        "laravel/socialite": "^5.33",
         "laravel/tinker": "^3.0",
-        "spatie/laravel-sluggable": "^3.8"
+        "spatie/laravel-sluggable": "^3.8",
+        "stripe/stripe-php": "^23.1"
     },
     "require-dev": {
         "fakerphp/faker": "^1.23",

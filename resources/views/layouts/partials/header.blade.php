@@ -1,133 +1,119 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title>Document</title>
-    @vite('resources/css/app.css')
-</head>
-<body>
-    <header>
-        <nav class="flex flex-col lg:flex-row items-center justify-between bg-purple-950 p-4 w-full">
-            <div class="flex items-center flex-shrink-0 text-white mr-6">
-                <a href="{{route('sites')}}">
-                    <div class="flex items-center">
-                        <img class="bg-transparent" src="{{asset('/img/programador.png')}}" alt="image" loading="lazy" width="50" height="50">
-                        <span class="ml-4 font-semibold text-4xl tracking-tight">Tech&CodeAcademy &nbsp</span>
+<header x-data="{ mobileOpen: false, adminOpen: false, userOpen: false }" class="sticky top-0 z-50 border-b border-slate-800/80 bg-slate-950/85 backdrop-blur-xl">
+    <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex h-16 items-center justify-between gap-4">
+            <a href="{{ route('home') }}" class="flex items-center gap-3 group shrink-0">
+                <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 via-violet-500 to-cyan-400 shadow-lg shadow-indigo-500/25">
+                    <svg class="h-5 w-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/>
+                    </svg>
+                </div>
+                <div class="leading-tight">
+                    <span class="block text-base font-bold tracking-tight text-white group-hover:text-indigo-300 transition">Tensor Academy</span>
+                    <span class="block text-[10px] font-mono uppercase tracking-widest text-cyan-400">Machine Learning &amp; AI</span>
+                </div>
+            </a>
+
+            <div class="hidden xl:flex items-center gap-1 text-sm font-medium">
+                @php
+                    $navLinks = [
+                        ['route' => 'home', 'match' => 'home', 'label' => 'Inicio'],
+                        ['route' => 'courses.index', 'match' => 'courses.*', 'label' => 'Cursos ML'],
+                        ['route' => 'categories.index', 'match' => 'categories.*', 'label' => 'Rutas'],
+                        ['route' => 'teams.index', 'match' => 'teams.*', 'label' => 'Equipos'],
+                        ['route' => 'games.index', 'match' => 'games.*', 'label' => 'Competiciones'],
+                        ['route' => 'results.index', 'match' => 'results.*', 'label' => 'Ranking'],
+                        ['route' => 'plans', 'match' => 'plans', 'label' => 'Planes'],
+                        ['route' => 'about', 'match' => 'about', 'label' => 'Nosotros'],
+                        ['route' => 'ourteam', 'match' => 'ourteam', 'label' => 'Fundador'],
+                        ['route' => 'contactUs.index', 'match' => 'contactUs.*', 'label' => 'Contacto'],
+                    ];
+                @endphp
+                @foreach ($navLinks as $item)
+                    <a href="{{ route($item['route']) }}"
+                       class="px-2.5 py-2 rounded-lg transition {{ request()->routeIs($item['match']) ? 'bg-indigo-500/15 text-indigo-300 font-semibold' : 'text-slate-300 hover:text-white hover:bg-slate-800/70' }}">
+                        {{ $item['label'] }}
+                    </a>
+                @endforeach
+            </div>
+
+            <div class="flex items-center gap-2">
+                @auth
+                    <div class="relative hidden sm:block" @click.away="adminOpen = false">
+                        <button @click="adminOpen = !adminOpen" type="button"
+                                class="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-semibold text-slate-200 hover:border-indigo-500/60 hover:text-white transition">
+                            <span>Gestionar</span>
+                            <svg class="h-3.5 w-3.5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                            </svg>
+                        </button>
+                        <div x-show="adminOpen" x-transition style="display: none;"
+                             class="absolute right-0 mt-2 w-56 rounded-xl border border-slate-800 bg-slate-900 p-1.5 shadow-2xl shadow-black/50">
+                            <a href="{{ route('courses.create') }}" class="block rounded-lg px-3 py-2 text-sm text-slate-200 hover:bg-indigo-500/15 hover:text-indigo-300">+ Nuevo Curso ML</a>
+                            <a href="{{ route('categories.create') }}" class="block rounded-lg px-3 py-2 text-sm text-slate-200 hover:bg-indigo-500/15 hover:text-indigo-300">+ Nueva Especialización</a>
+                            <a href="{{ route('teams.create') }}" class="block rounded-lg px-3 py-2 text-sm text-slate-200 hover:bg-indigo-500/15 hover:text-indigo-300">+ Nuevo Equipo ML</a>
+                            <a href="{{ route('games.create') }}" class="block rounded-lg px-3 py-2 text-sm text-slate-200 hover:bg-indigo-500/15 hover:text-indigo-300">+ Nueva Competición</a>
+                            <div class="my-1 border-t border-slate-800"></div>
+                            <a href="{{ route('players.index') }}" class="block rounded-lg px-3 py-2 text-sm text-slate-300 hover:bg-slate-800 hover:text-white">Directorio de Estudiantes</a>
+                            <a href="{{ route('players.create') }}" class="block rounded-lg px-3 py-2 text-sm text-slate-300 hover:bg-slate-800 hover:text-white">+ Registrar Estudiante</a>
+                        </div>
                     </div>
+
+                    <div class="relative" @click.away="userOpen = false">
+                        <button @click="userOpen = !userOpen" type="button"
+                                class="flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs font-semibold text-white hover:border-indigo-400 transition">
+                            @if (auth()->user()->avatar)
+                                <img src="{{ auth()->user()->avatar }}" alt="{{ auth()->user()->name }}" class="h-6 w-6 rounded-lg object-cover">
+                            @else
+                                <span class="flex h-6 w-6 items-center justify-center rounded-lg bg-indigo-600 text-[11px] font-bold">{{ auth()->user()->initials() }}</span>
+                            @endif
+                            <span class="hidden sm:inline max-w-[100px] truncate">{{ auth()->user()->name }}</span>
+                        </button>
+                        <div x-show="userOpen" x-transition style="display: none;"
+                             class="absolute right-0 mt-2 w-48 rounded-xl border border-slate-800 bg-slate-900 p-1.5 shadow-2xl shadow-black/50">
+                            <a href="{{ route('dashboard') }}" class="block rounded-lg px-3 py-2 text-sm text-slate-200 hover:bg-indigo-500/15 hover:text-indigo-300">Mi Panel</a>
+                            <a href="{{ route('payments.index') }}" class="block rounded-lg px-3 py-2 text-sm text-slate-200 hover:bg-indigo-500/15 hover:text-indigo-300">Pagos y Facturas</a>
+                            <form action="{{ route('logout') }}" method="POST">
+                                @csrf
+                                <button type="submit" class="w-full text-left rounded-lg px-3 py-2 text-sm text-rose-300 hover:bg-rose-500/15">Cerrar Sesión</button>
+                            </form>
+                        </div>
+                    </div>
+                @else
+                    <a href="{{ route('login') }}" class="hidden sm:inline-flex rounded-lg border border-slate-700 px-3 py-2 text-xs font-semibold text-slate-200 hover:border-indigo-400 hover:text-white transition">
+                        Entrar
+                    </a>
+                    <a href="{{ route('register') }}" class="inline-flex rounded-lg bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-indigo-500 transition">
+                        Registro
+                    </a>
+                @endauth
+
+                <button @click="mobileOpen = !mobileOpen" type="button"
+                        class="xl:hidden inline-flex items-center justify-center rounded-lg border border-slate-800 bg-slate-900 p-2 text-slate-300 hover:text-white">
+                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path x-show="!mobileOpen" stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+                        <path x-show="mobileOpen" stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <div x-show="mobileOpen" x-transition style="display: none;" class="xl:hidden border-t border-slate-800 py-3 space-y-1">
+            @foreach ($navLinks as $item)
+                <a href="{{ route($item['route']) }}"
+                   class="block px-3 py-2 rounded-lg text-sm {{ request()->routeIs($item['match']) ? 'bg-indigo-500/15 text-indigo-300 font-semibold' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+                    {{ $item['label'] }}
                 </a>
+            @endforeach
+            <div class="pt-2 mt-2 border-t border-slate-800 grid grid-cols-2 gap-2">
+                @auth
+                    <a href="{{ route('dashboard') }}" class="rounded-lg bg-indigo-600 px-3 py-2 text-center text-xs font-semibold text-white">Mi Panel</a>
+                    <a href="{{ route('payments.index') }}" class="rounded-lg bg-slate-800 px-3 py-2 text-center text-xs font-semibold text-slate-200">Pagos y Facturas</a>
+                @else
+                    <a href="{{ route('login') }}" class="rounded-lg border border-slate-700 px-3 py-2 text-center text-xs font-semibold text-slate-200">Iniciar Sesión</a>
+                    <a href="{{ route('register') }}" class="rounded-lg bg-indigo-600 px-3 py-2 text-center text-xs font-semibold text-white">Crear Cuenta</a>
+                @endauth
             </div>
-
-            <div class="w-full lg:flex lg:items-center lg:w-auto ml-2">
-                <div class="text-xl lg:flex-grow flex flex-col lg:flex-row justify-center lg:justify-start">
-                    <a href="{{route('home')}}" class="block mt-4 lg:inline-block lg:mt-0 text-teal-200 hover:text-white mr-4 {{request()->routeIs('home') ? 'active':''}}">Home</a>
-                    <a href="{{route('plans')}}" class="block mt-4 lg:inline-block lg:mt-0 text-teal-200 hover:text-white mr-4 {{request()->routeIs('plans') ? 'active':''}}">Plans</a>
-                    <a href="{{route('categories.index')}}" class="block mt-4 lg:inline-block lg:mt-0 text-teal-200 hover:text-white mr-4 {{request()->routeIs('categories.index*') ? 'active':''}}">Courses</a>
-                    <a href="{{ route('teams.index') }}" class="block mt-4 lg:inline-block lg:mt-0 text-teal-200 hover:text-white mr-4 {{ request()->routeIs('teams.index*') ? 'active' : '' }}">Teams</a>
-                    <a href="{{route('games.index')}}" class="block mt-4 lg:inline-block lg:mt-0 text-teal-200 hover:text-white mr-4 {{request()->routeIs('games.index*') ? 'active':''}}">Competitions</a>
-                    <a href="{{route('results.index')}}" class="block mt-4 lg:inline-block lg:mt-0 text-teal-200 hover:text-white mr-4 {{request()->routeIs('resultsMenu') ? 'active':''}}">Results</a>
-                    <a href="{{route('about')}}" class="block mt-4 lg:inline-block lg:mt-0 text-teal-200 hover:text-white mr-4 {{request()->routeIs('about') ? 'active':''}}">About</a>
-                    <a href="{{route('ourteam')}}" class="block mt-4 lg:inline-block lg:mt-0 text-teal-200 hover:text-white mr-4 {{request()->routeIs('ourteam') ? 'active':''}}">Founders</a>
-                    <a href="{{route('contactUs.index')}}" class="block mt-4 lg:inline-block lg:mt-0 text-teal-200 hover:text-white mr-4 {{request()->routeIs('contactUs.index')? 'active':''}}">Contact</a>
-                </div>
-            </div>
-            
-
-            <div class="relative inline-block text-left">
-                <div>
-                    <button type="button" class="inline-flex w-full justify-center gap-x-1.5 rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50" id="menu-button" aria-expanded="false" aria-haspopup="true">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
-                            <path fill="none" d="M0 0h24v24H0z"/>
-                            <path d="M4 18h16c.55 0 1-.45 1-1s-.45-1-1-1H4c-.55 0-1 .45-1 1s.45 1 1 1zm0-5h16c.55 0 1-.45 1-1s-.45-1-1-1H4c-.55 0-1 .45-1 1s.45 1 1 1zM3 7c0 .55.45 1 1 1h16c.55 0 1-.45 1-1s-.45-1-1-1H4c-.55 0-1 .45-1 1z"/>
-                        </svg>
-                    </button>
-                </div>
-
-                <div class="absolute right-0 z-10 mt-2 w-56 origin-top-right rounded-md bg-white shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none hidden" role="menu" aria-orientation="vertical" aria-labelledby="menu-button" tabindex="-1">
-                    <div class="py-1" role="none">
-                        <a href="{{ route('players.create') }}" class="block w-full px-4 py-2 text-left text-sm
-                            @if(Request::is('players/create'))
-                                bg-gray-100 text-gray-900
-                            @else
-                                text-gray-700
-                            @endif">
-                            New Student
-                        </a>
-                        <a href="{{ route('categories.create') }}" class="block w-full px-4 py-2 text-left text-sm
-                            @if(Request::is('categories/create'))
-                                bg-gray-100 text-gray-900
-                            @else
-                                text-gray-700
-                            @endif">
-                            New Category
-                        </a>
-                        <a href="{{ route('games.create') }}" class="block w-full px-4 py-2 text-left text-sm
-                            @if(Request::is('games/create'))
-                                bg-gray-100 text-gray-900
-                            @else
-                                text-gray-700
-                            @endif">
-                            New Competition
-                        </a>
-                        <a href="{{ route('courses.create') }}" class="block w-full px-4 py-2 text-left text-sm
-                            @if(Request::is('courses/create'))
-                                bg-gray-100 text-gray-900
-                            @else
-                                text-gray-700
-                            @endif">
-                            New Course
-                        </a>
-                        <a href="{{ route('courses.index') }}" class="block w-full px-4 py-2 text-left text-sm
-                            @if(Request::is('courses'))
-                                bg-gray-100 text-gray-900
-                            @else
-                                text-gray-700
-                            @endif">
-                            Search Courses
-                        </a>
-                        <a href="{{ route('players.index') }}" class="block w-full px-4 py-2 text-left text-sm
-                            @if(Request::is('players'))
-                                bg-gray-100 text-gray-900
-                            @else
-                                text-gray-700
-                            @endif">
-                            Search students
-                        </a>
-                        <form method="POST" action="#" role="none">
-                            <button type="submit" class="block w-full px-4 py-2 text-left text-sm
-                                @if(Request::is('sign-out'))
-                                    bg-gray-100 text-gray-900
-                                @else
-                                    text-gray-700
-                                @endif"
-                                role="menuitem" tabindex="-1" id="menu-item-3">Sign out
-                            </button>
-                        </form>
-                    </div>
-                </div>
-            </div>
-        </nav>
-    </header>
-</body>
-</html>
-
-<script>
-    document.addEventListener('DOMContentLoaded', function() {
-        const menuButton = document.getElementById('menu-button');
-        const menu = document.querySelector('.absolute.right-0');
-
-        menuButton.addEventListener('click', function() {
-            const isExpanded = menuButton.getAttribute('aria-expanded') === 'true';
-            menuButton.setAttribute('aria-expanded', !isExpanded);
-            menu.classList.toggle('hidden');
-        });
-    });
-</script>
-<style>
-    /* Estilos para el menú */
-    .active {
-        font-weight: bold;
-        color: white !important;
-    }
-</style>
+        </div>
+    </nav>
+</header>

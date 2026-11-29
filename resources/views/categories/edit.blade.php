@@ -1,44 +1,28 @@
 @extends('layouts.plantilla')
 
-@section('title', 'Category.edit')
+@section('title', 'Editar ' . $category->name)
 
 @section('content')
-    <div class="bg-gradient-to-b from-purple-900 to-purple-500 h-screen">
-        <div class="flex justify-center py-20">
-            <div class="p-4 border-2 rounded-lg border-yellow-700">
-                <div class="bg-gradient-to-b from-white to-indigo-600 p-10 rounded-lg shadow-lg border-collapse">
-                    <div class="card">
-                        <div class="card-header text-purple-900 text-2xl font-bold text-center">Edit Category:</div>
-                        <div class="card-body p-2">
-                            <form method="POST" action="{{ route('categories.update', $category->id) }}">
-                                @csrf
-                                @method('PUT')
-                                <div class="form-group row p-2">
-                                    <label for="name" class="text-gray-700 font-bold">Name:</label>
+<div class="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <h1 class="text-3xl font-extrabold text-white mb-2">Editar Especialización</h1>
+    <p class="text-sm text-slate-400 mb-8">{{ $category->name }}</p>
 
-                                    <div class="p-2">
-                                        <input id="name" type="text" class="form-control border-2 rounded-lg border-gray-700 @error('name') is-invalid @enderror" name="name" value="{{ old('name', $category->name) }}" required autofocus>
-
-                                        @error('name')
-                                            <span class="invalid-feedback text-red-600" role="alert">
-                                                <strong>{{ $message }}</strong>
-                                            </span>
-                                        @enderror
-                                    </div>
-                                </div>
-
-                                <div class="form-group row mb-0">
-                                    <div class="col-md-8 offset-md-2 text-center">
-                                        <button type="submit" class="mt-5 px-5 py-2 rounded-lg bg-gray-200 text-gray-700 font-semibold hover:bg-blue-400 hover:text-white border-2 border-transparent hover:border-red-900 transition duration-300 ease-in-out">
-                                            Update Category
-                                        </button>
-                                    </div>
-                                </div>
-                            </form>
-                        </div>
-                    </div>
-                </div>
-            </div>
+    <form action="{{ route('categories.update', $category) }}" method="POST" class="space-y-5 rounded-2xl border border-slate-800 bg-slate-900/70 p-8">
+        @csrf
+        @method('PUT')
+        <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">Nombre</label>
+            <input type="text" name="name" required value="{{ old('name', $category->name) }}"
+                   class="w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-2.5 text-sm text-white focus:border-indigo-500 focus:outline-none">
         </div>
-    </div>
+        <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">Descripción</label>
+            <textarea name="description" rows="4" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-2.5 text-sm text-white focus:border-indigo-500 focus:outline-none">{{ old('description', $category->description) }}</textarea>
+        </div>
+        <div class="flex justify-end gap-3 pt-4 border-t border-slate-800">
+            <a href="{{ route('categories.index') }}" class="rounded-xl border border-slate-700 px-5 py-2.5 text-sm font-semibold text-slate-300">Cancelar</a>
+            <button type="submit" class="rounded-xl bg-indigo-600 px-6 py-2.5 text-sm font-semibold text-white hover:bg-indigo-500">Actualizar</button>
+        </div>
+    </form>
+</div>
 @endsection

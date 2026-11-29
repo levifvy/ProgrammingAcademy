@@ -1,63 +1,26 @@
 @extends('layouts.plantilla')
 
-@section('title','Sites')
+@section('title', 'Recursos de IA')
 
 @section('content')
-<div class="bg-purple-950 min-h-screen flex flex-col justify-center items-center py-12">
-  <div class="container mx-auto px-6 max-w-7xl">
-    <div class="text-center">
-      <div id="welcome-message-container" class="mb-10">
-        <h1 class="text-6xl sm:text-7xl md:text-8xl font-bold text-white gradient-text" style="text-shadow: 2px 2px 0px rgba(0, 0, 0, 0.5);" id="welcome-message-text">Tech & Code Academy</h1>
-      </div>
+<div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+    <p class="text-xs font-mono uppercase tracking-widest text-cyan-400">Ecosistema Tensor Academy</p>
+    <h1 class="mt-2 text-3xl sm:text-4xl font-extrabold text-white mb-8">Recursos Recomendados de Machine Learning</h1>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        @foreach ([
+            ['name' => 'PyTorch Docs', 'url' => 'https://pytorch.org/docs/', 'desc' => 'Documentación oficial de tensores, autograd y redes neuronales.'],
+            ['name' => 'Scikit-Learn', 'url' => 'https://scikit-learn.org/', 'desc' => 'Guías de aprendizaje supervisado, no supervisado y pipelines.'],
+            ['name' => 'HuggingFace Hub', 'url' => 'https://huggingface.co/', 'desc' => 'Modelos open-weight, datasets y librerías Transformers/PEFT.'],
+            ['name' => 'Papers With Code', 'url' => 'https://paperswithcode.com/', 'desc' => 'Artículos científicos de ML junto con sus implementaciones.'],
+            ['name' => 'Kaggle Datasets', 'url' => 'https://www.kaggle.com/datasets', 'desc' => 'Datasets públicos para practicar competiciones y benchmarks.'],
+            ['name' => 'MLflow', 'url' => 'https://mlflow.org/', 'desc' => 'Tracking de experimentos y registro de modelos para MLOps.'],
+        ] as $site)
+            <a href="{{ $site['url'] }}" target="_blank" rel="noopener"
+               class="rounded-2xl border border-slate-800 bg-slate-900/60 p-6 hover:border-indigo-500/50 transition">
+                <h2 class="font-bold text-white">{{ $site['name'] }} &nearr;</h2>
+                <p class="mt-2 text-sm text-slate-400">{{ $site['desc'] }}</p>
+            </a>
+        @endforeach
     </div>
-    <section class="grid justify-center items-center body-font">
-
-      <div class="flex flex-wrap justify-center mb-10 mr-20 border">
-        <div class="mx-4 h-64 sm:w-1/2 md:w-1/3 lg:w-1/4">
-          <img src="{{ asset('img/studying.jpg') }}" alt="studying" class="h-full w-full object-cover">
-        </div>
-        <div class="mx-4 h-64 sm:w-1/2 md:w-1/3 lg:w-1/4">
-          <img src="{{ asset('img/woman_working.jpg') }}" alt="woman working" class="h-full w-full object-cover">
-        </div>
-      </div>
-      <div class="text-center">
-        <p class="text-xl text-white font-bold mb-10">
-          Learn programming, at any time, without schedules, and at an affordable price.
-        </p>
-      </div>
-    </div>
-  </section>
-  </div>
 </div>
-
-<style>
-  .bg-image {
-    background-image: url({{ asset('/img/matrice.jpg') }});
-    background-repeat: no-repeat;
-    background-size: cover;
-  }
-
-  .gradient-text {
-    background-clip: text;
-    -webkit-background-clip: text;
-    color: transparent;
-    background-image: linear-gradient(to right, #ebf706, #f8601a);
-  }
-
-  .pink-outline {
-    border: 2px solid #f8601a;
-  }
-</style>
-
-<script>
-  function toggleMessage() {
-    const welcomeMessageText = document.getElementById('welcome-message-text');
-    welcomeMessageText.classList.toggle('invisible');
-  }
-
-  document.addEventListener('DOMContentLoaded', function() {
-    setInterval(toggleMessage, 500);
-  });
-</script>
-
 @endsection

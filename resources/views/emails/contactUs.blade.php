@@ -1,23 +1,15 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title>Document</title>
-
-    <style>
-        h1{
-           color: blue; 
-        }
-    </style>
-
+    <title>Nuevo mensaje — Tensor Academy</title>
 </head>
-<body>
-    <h1>{{$contact['subject']}}</h1>
-  
-    <p><strong>Name: </strong>{{$contact['name']}}</p>
-    <p><strong>Email: </strong>{{$contact['email']}}</p>
-    <p><strong>Message: </strong>{{$contact['message']}}</p>
+<body style="font-family: sans-serif; color: #0f172a; line-height: 1.6;">
+    <h2>Nuevo mensaje desde Tensor Academy</h2>
+    <p><strong>Nombre:</strong> {{ $contacto['name'] ?? '' }}</p>
+    <p><strong>Email:</strong> {{ $contacto['email'] ?? '' }}</p>
+    <p><strong>Asunto:</strong> {{ $contacto['subject'] ?? '' }}</p>
+    <p><strong>Mensaje:</strong></p>
+    <p>{{ $contacto['message'] ?? '' }}</p>
 </body>
 </html>

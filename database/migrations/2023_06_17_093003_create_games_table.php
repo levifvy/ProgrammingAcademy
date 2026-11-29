@@ -6,40 +6,35 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::create('games', function (Blueprint $table) {
             $table->id();
+            $table->string('title')->nullable();
 
             $table->foreignId('category_id')
-                    ->default(1)
-                    ->constrained(table:'categories')
-                    ->onUpdate('cascade')
-                    ->onDelete('cascade');
+                ->constrained('categories')
+                ->onUpdate('cascade')
+                ->onDelete('cascade');
 
             $table->foreignId('team1_id')
-                    ->constrained(table:'teams')
-                    ->onUpdate('cascade')
-                    ->onDelete('cascade');
+                ->constrained('teams')
+                ->onUpdate('cascade')
+                ->onDelete('cascade');
 
             $table->foreignId('team2_id')
-                    ->constrained(table:'teams')
-                    ->onUpdate('cascade')
-                    ->onDelete('cascade');
+                ->constrained('teams')
+                ->onUpdate('cascade')
+                ->onDelete('cascade');
 
-            $table->string('game_winner')->default(0);
-            $table->dateTime('game_date')->default(now());
+            $table->string('dataset_name')->nullable();
+            $table->string('metric')->default('F1-Score');
+            $table->string('game_winner')->default('Pending');
+            $table->dateTime('game_date')->useCurrent();
             $table->timestamps();
-
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('games');

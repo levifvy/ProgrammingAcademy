@@ -2,143 +2,88 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Category;
 use App\Models\Game;
 use App\Models\Team;
 use Illuminate\Http\Request;
-use App\Models\Category;
-use App\Http\Requests\StoreTeam;
-use Illuminate\Support\Str;
-use Illuminate\Support\Facades\DB;
 
 class GameController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
     public function index()
     {
-        $games = Game::all();
+        $games = Game::with(['category', 'team1', 'team2'])->orderByDesc('game_date')->get();
+
         return view('games.index', compact('games'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
     public function create()
     {
-        $categories = Category::all();
-        $teams = Team::all();
-        $games = Game::all();
-        return view('games.create', compact('categories', 'teams', 'games'));
-       
+        $categories = Category::orderBy('name')->get();
+        $teams = Team::with('category')->orderBy('name')->get();
+
+        return view('games.create', compact('categories', 'teams'));
     }
 
-    /**
-     * Store a newly created game in the database.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
-
-     public function store(Request $request)
-     {
-         $request->validate([
-             'category_id' => 'required',
-             'team1_id' => 'required',
-             'team2_id' => 'required',
-         ]);
-     
-         $game = new Game();
-         $game->category_id = $request->category_id;
-         $game->team1_id = $request->team1_id;
-         $game->team2_id = $request->team2_id;
-     
-         if ($request->filled('game_date')) {
-             $game->game_date = $request->game_date;
-         }
-     
-         $game->save();
-     
-         return redirect()->route('games.index')->with('success', 'Game created successfully.');
-     }
-     
-
-    /**
-     * Display the specified resource.
-     *
-     * @param  \App\Models\Game  $game
-     * @return \Illuminate\Http\Response
-     */
-    public function show(Game $game)
+    public function store(Request $request)
     {
-         $categories = Category::all();
-         $teams = Team::all();
-        return view('games.show', compact('game', 'categories', 'teams'));
-    }
-
-
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  \App\Models\Game  $game
-     * @return \Illuminate\Http\Response
-     */
-    public function edit(Game $game)
-    {
-        $categories = Category::all();
-        $teams = Team::all();
-
-        $teamsByCategory = Team::all()->groupBy('category_id');
-
-        
-        return view('games.edit', compact('game', 'categories', 'teams', 'teamsByCategory'));
-
-    }
-
-  
-
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \App\Models\Game  $game
-     * @return \Illuminate\Http\Response
-     */
-    public function update(Request $request, Game $game)
-    {
-        // Validate the request data
-        $request->validate([
-            'category_id' => 'required',
-            'team1_id' => 'required',
-            'team2_id' => 'required',
-            'game_date' => 'required|date',
+        $validated = $request->validate([
+            'title' => ['required', 'string', 'max:180'],
+            'category_id' => ['required', 'exists:categories,id'],
+            'team1_id' => ['required', 'exists:teams,id'],
+            'team2_id' => ['required', 'exists:teams,id', 'different:team1_id'],
+            'dataset_name' => ['nullable', 'string', 'max:150'],
+            'metric' => ['required', 'string', 'max:60'],
+            'game_date' => ['nullable', 'date'],
         ]);
 
-        // Update the game instance
-        $game->category_id = $request->category_id;
-        $game->team1_id = $request->team1_id;
-        $game->team2_id = $request->team2_id;
-        $game->game_date = $request->game_date;
-        $game->save();
+        $validated['game_date'] = $validated['game_date'] ?? now();
+        $validated['game_winner'] = 'Pending';
 
-        return redirect()->route('games.index')->with('success', 'Game updated successfully.');
+        Game::create($validated);
+
+        return redirect()->route('games.index')
+            ->with('success', 'Competición ML creada correctamente.');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  \App\Models\Game  $game
-     * @return \Illuminate\Http\Response
-     */
+    public function show(Game $game)
+    {
+        $game->load(['category', 'team1', 'team2']);
+
+        return view('games.show', compact('game'));
+    }
+
+    public function edit(Game $game)
+    {
+        $categories = Category::orderBy('name')->get();
+        $teams = Team::orderBy('name')->get();
+
+        return view('games.edit', compact('game', 'categories', 'teams'));
+    }
+
+    public function update(Request $request, Game $game)
+    {
+        $validated = $request->validate([
+            'title' => ['required', 'string', 'max:180'],
+            'category_id' => ['required', 'exists:categories,id'],
+            'team1_id' => ['required', 'exists:teams,id'],
+            'team2_id' => ['required', 'exists:teams,id', 'different:team1_id'],
+            'dataset_name' => ['nullable', 'string', 'max:150'],
+            'metric' => ['required', 'string', 'max:60'],
+            'game_winner' => ['nullable', 'string', 'max:120'],
+            'game_date' => ['required', 'date'],
+        ]);
+
+        $game->update($validated);
+
+        return redirect()->route('games.index')
+            ->with('success', 'Competición ML actualizada correctamente.');
+    }
+
     public function destroy(Game $game)
     {
         $game->delete();
-        return redirect()->route('games.index')->with('success', 'Game deleted successfully.');
+
+        return redirect()->route('games.index')
+            ->with('success', 'Competición eliminada correctamente.');
     }
 }
-
-

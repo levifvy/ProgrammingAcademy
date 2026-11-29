@@ -1,70 +1,38 @@
 @extends('layouts.plantilla')
 
-@section('template_title')
-    Show Player
-@endsection
+@section('title', $player->full_name)
 
 @section('content')
-    <div class="flex justify-center p-2 h-screen bg-gradient-to-b from-purple-950 to-purple-500">
-        <div class="w-full sm:w-2/3 md:w-1/2 lg:w-1/3 pt-10">
-            <div class="bg-white shadow-md rounded px-8 pt-6 pb-8 mb-4">
-                @if ($player->image)
-                    <!-- Verificar que la ruta de la imagen sea correcta y que el archivo exista -->
-                    <div class="mb-6">
-                        <img src="{{ asset('storage/' . $player->image) }}" alt="Player Image" class="mx-auto rounded-lg max-h-48">
-                    </div>
-                @endif
-
-                <h1 class="text-2xl font-bold mb-6 text-center text-gray-700">Player Details</h1>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div class="mb-4">
-                        <p class="block text-gray-700 text-sm font-bold mb-2">
-                            Name:
-                        </p>
-                        <p class="block text-gray-900 text-sm">{{ $player->name }}</p>
-                    </div>
-
-                    <div class="mb-4">
-                        <p class="block text-gray-700 text-sm font-bold mb-2">
-                            Last Name:
-                        </p>
-                        <p class="block text-gray-900 text-sm">{{ $player->last_name }}</p>
-                    </div>
-
-                    <div class="mb-4">
-                        <p class="block text-gray-700 text-sm font-bold mb-2">
-                            Age:
-                        </p>
-                        <p class="block text-gray-900 text-sm">{{ $player->age }}</p>
-                    </div>
-
-                    <div class="mb-4">
-                        <p class="block text-gray-700 text-sm font-bold mb-2">
-                            Role:
-                        </p>
-                        <p class="block text-gray-900 text-sm">{{ $player->position }}</p>
-                    </div>
-
-                    <div class="mb-4">
-                        <p class="block text-gray-700 text-sm font-bold mb-2">
-                            NIF:
-                        </p>
-                        <p class="block text-gray-900 text-sm">{{ $player->nif }}</p>
-                    </div>
-
-                    <div class="mb-4">
-                        <p class="block text-gray-700 text-sm font-bold mb-2">
-                            Team:
-                        </p>
-                        <p class="block text-gray-900 text-sm">{{ $player->team ? $player->team->name : 'No team assigned' }}</p>
-                    </div>
-                </div>
-
-                <div class="flex items-center justify-center mt-6">
-                    <a href="{{ route('players.index') }}" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline">Back to Players</a>
-                </div>
+<div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <a href="{{ route('players.index') }}" class="text-xs font-mono text-indigo-400 hover:text-indigo-300">&larr; Volver a Estudiantes</a>
+    <div class="mt-4 rounded-3xl border border-slate-800 bg-slate-900/70 p-8">
+        <div class="flex items-start justify-between gap-4">
+            <div>
+                <span class="rounded-full bg-indigo-500/15 px-3 py-1 text-xs font-mono text-indigo-300">ML Student</span>
+                <h1 class="mt-3 text-3xl font-extrabold text-white">{{ $player->full_name }}</h1>
+                <p class="mt-1 text-sm text-slate-400">{{ $player->email ?? 'Sin correo registrado' }}</p>
             </div>
+            <a href="{{ route('players.edit', $player) }}" class="rounded-xl border border-slate-700 px-4 py-2 text-xs font-semibold text-slate-200">Editar</a>
         </div>
+
+        <dl class="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+            <div class="rounded-xl border border-slate-800 bg-slate-950/60 p-4">
+                <dt class="text-xs text-slate-400">Identificador (NIF)</dt>
+                <dd class="mt-1 font-mono text-white">{{ $player->nif }}</dd>
+            </div>
+            <div class="rounded-xl border border-slate-800 bg-slate-950/60 p-4">
+                <dt class="text-xs text-slate-400">Edad</dt>
+                <dd class="mt-1 text-white">{{ $player->age }} años</dd>
+            </div>
+            <div class="rounded-xl border border-slate-800 bg-slate-950/60 p-4">
+                <dt class="text-xs text-slate-400">Curso Activo</dt>
+                <dd class="mt-1 text-indigo-300">{{ $player->course?->name ?? 'Sin curso asignado' }}</dd>
+            </div>
+            <div class="rounded-xl border border-slate-800 bg-slate-950/60 p-4">
+                <dt class="text-xs text-slate-400">Equipo ML</dt>
+                <dd class="mt-1 text-cyan-300">{{ $player->team?->name ?? 'Sin equipo asignado' }}</dd>
+            </div>
+        </dl>
     </div>
+</div>
 @endsection

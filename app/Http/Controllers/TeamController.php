@@ -2,125 +2,117 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Team;
 use App\Models\Category;
+use App\Models\Team;
 use Illuminate\Http\Request;
-use App\Http\Requests\StoreTeam;
 use Illuminate\Support\Str;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 
 class TeamController extends Controller
 {
-    public function index(){
-        $teams = Team::orderBy('name')->get();
+    public function index()
+    {
+        $teams = Team::with(['category'])->withCount('players')->orderByDesc('score')->get();
+
         return view('teams.index', compact('teams'));
     }
 
-    public function create(){
-        $categories = Category::all();
-        Category::pluck('name', 'id');
+    public function create()
+    {
+        $categories = Category::orderBy('name')->get();
+
         return view('teams.create', compact('categories'));
     }
-    
-    public function store(StoreTeam $request){
-        $validatedData = $request->validated();
-        $team = new Team();
-        $team->category_id = $validatedData['category_id'];
-        $team->name = $validatedData['name'];
-        $team->description = $validatedData['description'];
-        $team->slug = Str::slug($validatedData['name']);
-        $team->save();
-        return redirect()->route('teams.show', $team);
-        }
-    
-    public function show(Team $team){
+
+    public function store(Request $request)
+    {
+        $validated = $request->validate([
+            'category_id' => ['required', 'exists:categories,id'],
+            'name' => ['required', 'string', 'max:120', 'unique:teams,name'],
+            'description' => ['required', 'string', 'max:1000'],
+        ]);
+
+        $validated['slug'] = Str::slug($validated['name']);
+        $team = Team::create($validated);
+
+        return redirect()->route('teams.show', $team)
+            ->with('success', 'Equipo de investigación ML creado correctamente.');
+    }
+
+    public function show(Team $team)
+    {
+        $team->load(['category', 'players', 'results']);
+
         return view('teams.show', compact('team'));
     }
 
-    public function edit(Team $team){
-        $categories = Category::all();
-        Category::pluck('name', 'id');
-        $teams = Team::all();
-        Team::pluck('name', 'id');
-        return view('teams.edit', compact('team', 'categories', 'teams'));
+    public function edit(Team $team)
+    {
+        $categories = Category::orderBy('name')->get();
+
+        return view('teams.edit', compact('team', 'categories'));
     }
 
-    public function update(Request $request, Team $team){
-        $team->category_id = $request->category_id;
-        $team->name = $request->name;
-        $team->description = $request->description;
-    
-        $team->save();
+    public function update(Request $request, Team $team)
+    {
+        $validated = $request->validate([
+            'category_id' => ['required', 'exists:categories,id'],
+            'name' => ['required', 'string', 'max:120', Rule::unique('teams', 'name')->ignore($team->id)],
+            'description' => ['required', 'string', 'max:1000'],
+        ]);
 
-        return redirect()->route('teams.show', $team);
+        $validated['slug'] = Str::slug($validated['name']);
+        $team->update($validated);
+
+        return redirect()->route('teams.show', $team)
+            ->with('success', 'Equipo actualizado correctamente.');
     }
-     
-    public function destroy(Team $team){
+
+    public function destroy(Team $team)
+    {
         $team->delete();
-        return redirect()->route('teams.index');
+
+        return redirect()->route('teams.index')
+            ->with('success', 'Equipo eliminado correctamente.');
     }
 
     public function storeResults(Request $request)
     {
-        $rules = [
-            'team_id1' => 'required|exists:teams,id',
-            'category_id1' => 'required|exists:categories,id',
-            'goals1' => 'integer',
-            'fouls_commited1' => 'integer',
-            'fouls_received1' => 'integer',
-            'red_cards1' => 'integer',
-            'yellow_cards1' => 'integer',
-            'team_id2' => 'required|exists:teams,id',
-            'category_id2' => 'required|exists:categories,id',
-            'goals2' => 'integer',
-            'fouls_commited2' => 'integer',
-            'fouls_received2' => 'integer',
-            'red_cards2' => 'integer',
-            'yellow_cards2' => 'integer',
-        ];
+        $validated = $request->validate([
+            'team_id1' => ['required', 'exists:teams,id'],
+            'team_id2' => ['required', 'exists:teams,id', 'different:team_id1'],
+            'accuracy1' => ['required', 'numeric', 'min:0', 'max:100'],
+            'accuracy2' => ['required', 'numeric', 'min:0', 'max:100'],
+        ]);
 
-        $validatedData = $request->validate($rules);
+        $team1 = Team::findOrFail($validated['team_id1']);
+        $team2 = Team::findOrFail($validated['team_id2']);
 
-        $team1 = Team::find($validatedData['team_id1']);
-        $team2 = Team::find($validatedData['team_id2']);
+        $acc1 = (float) $validated['accuracy1'];
+        $acc2 = (float) $validated['accuracy2'];
 
-        // Increment team1 stats
-        $team1->goals += $validatedData['goals1'];
-        $team1->fouls_commited += $validatedData['fouls_commited1'];
-        $team1->fouls_received += $validatedData['fouls_received1'];
-        $team1->red_cards += $validatedData['red_cards1'];
-        $team1->yellow_cards += $validatedData['yellow_cards1'];
-        $team1->match_results += $this->calculateMatchResult($validatedData['goals1'], $validatedData['goals2']);
-        $team1->score = $this->calculateScore($team1);
+        $team1->models_submitted += 1;
+        $team2->models_submitted += 1;
+        $team1->accuracy_avg = round(($team1->accuracy_avg + $acc1) / ($team1->accuracy_avg > 0 ? 2 : 1), 2);
+        $team2->accuracy_avg = round(($team2->accuracy_avg + $acc2) / ($team2->accuracy_avg > 0 ? 2 : 1), 2);
+
+        if ($acc1 > $acc2) {
+            $team1->challenges_won += 1;
+            $team1->score += 25;
+            $team2->score += 10;
+        } elseif ($acc2 > $acc1) {
+            $team2->challenges_won += 1;
+            $team2->score += 25;
+            $team1->score += 10;
+        } else {
+            $team1->score += 15;
+            $team2->score += 15;
+        }
+
         $team1->save();
-
-        // Increment team2 stats
-        $team2->goals += $validatedData['goals2'];
-        $team2->fouls_commited += $validatedData['fouls_commited2'];
-        $team2->fouls_received += $validatedData['fouls_received2'];
-        $team2->red_cards += $validatedData['red_cards2'];
-        $team2->yellow_cards += $validatedData['yellow_cards2'];
-        $team2->match_results += $this->calculateMatchResult($validatedData['goals2'], $validatedData['goals1']);
-        $team2->score = $this->calculateScore($team2);
         $team2->save();
 
-        return redirect()->route('results.index')->with('success', 'Results created successfully');
+        return redirect()->route('results.index')
+            ->with('success', 'Resultados del benchmark registrados correctamente.');
     }
-
-    private function calculateMatchResult($goals1, $goals2)
-    {
-        if ($goals1 > $goals2) {
-            return 1; // Team 1 wins
-        } elseif ($goals1 < $goals2) {
-            return -1; // Team 2 wins
-        } else {
-            return 0; // Draw
-        }
-    }
-
-    private function calculateScore($team)
-    {
-        return ($team->goals * 5) - ($team->fouls_commited * 2) - ($team->red_cards * 4) - ($team->yellow_cards * 3) + ($team->match_results * 10);
-    }
-
 }

@@ -4,10 +4,9 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use App\Models\Game;
-use App\Models\Category;
-use App\Models\Player;
-use App\Models\Result;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Str;
 
 class Course extends Model
 {
@@ -18,85 +17,72 @@ class Course extends Model
         'slug',
         'category_id',
         'description',
-        'goals',
-        'fouls_commited',
-        'fouls_received',
-        'red_cards',
-        'yellow_cards',
-        'match_results',
-        'score',
+        'syllabus',
+        'level',
+        'duration_weeks',
+        'hours',
+        'instructor',
+        'price',
+        'tech_stack',
+        'video_url',
+        'is_featured',
+        'students_count',
+        'rating',
     ];
-    
-    //  protected $guarded = [];
 
-    public function getRouteKeyName()
+    protected function casts(): array
+    {
+        return [
+            'is_featured' => 'boolean',
+            'price' => 'decimal:2',
+            'rating' => 'decimal:2',
+        ];
+    }
+
+    protected static function booted(): void
+    {
+        static::creating(function (Course $course): void {
+            if (empty($course->slug)) {
+                $course->slug = Str::slug($course->name);
+            }
+        });
+    }
+
+    public function getRouteKeyName(): string
     {
         return 'slug';
     }
 
-    public function games()
-    {
-        return $this->hasMany(Game::class);
-    }
-
-    public function category()
+    public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);
     }
 
-    public function players()
+    public function students(): HasMany
     {
-        return $this->hasMany(Player::class);
+        return $this->hasMany(Player::class, 'course_id');
     }
 
-    /**
-     * Get the results associated with the course.
-     */
-    public function incrementStats($goals, $foulsCommited, $foulsReceived, $redCards, $yellowCards)
+    public function enrollments(): HasMany
     {
-        $this->goals += $goals;
-        $this->fouls_commited += $foulsCommited;
-        $this->fouls_received += $foulsReceived;
-        $this->red_cards += $redCards;
-        $this->yellow_cards += $yellowCards;
-        $this->match_results = $this->calculateMatchResult();
-        $this->score = $this->calculateScore();
-        $this->save();
+        return $this->hasMany(Enrollment::class);
     }
 
-    private function calculateMatchResult()
+    public function techStackList(): array
     {
-        $opponentGoals = $this->getOpponentGoals();
-        if ($this->goals > $opponentGoals) {
-            return 1; // Course wins
-        } elseif ($this->goals < $opponentGoals) {
-            return -1; // Course loses
-        } else {
-            return 0; // Draw
+        if (empty($this->tech_stack)) {
+            return [];
         }
+
+        return array_values(array_filter(array_map('trim', explode(',', $this->tech_stack))));
     }
 
-    private function calculateScore()
+    public function syllabusModules(): array
     {
-        return ($this->goals * 5) - ($this->fouls_commited * 2) - ($this->red_cards * 4) - ($this->yellow_cards * 3) + ($this->match_results * 10);
-    }
-
-    private function getOpponentGoals()
-    {
-        $game = Game::where('course_id1', $this->id)
-                ->orWhere('course_id2', $this->id)
-                ->first();
-
-    if ($game) {
-        if ($game->course_id1 === $this->id) {
-            return $game->course2_goals;
-        } else {
-            return $game->course1_goals;
+        if (empty($this->syllabus)) {
+            return [];
         }
-    }
 
-    return 0;
+        return array_values(array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', $this->syllabus))));
     }
-    
-
 }

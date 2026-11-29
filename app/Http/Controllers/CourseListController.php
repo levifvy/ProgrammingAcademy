@@ -2,21 +2,16 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-use App\Models\Course;
-use App\Models\Team;
 use App\Models\Category;
-use App\Http\Requests\StoreCourse;
-use Illuminate\Support\Str;
-use Illuminate\Support\Facades\DB;
+use App\Models\Course;
 
 class CourseListController extends Controller
 {
-    
-    public function all(){
+    public function all()
+    {
+        $courses = Course::with('category')->orderBy('name')->get();
+        $categories = Category::withCount('courses')->orderBy('name')->get();
 
-        $courses = Course::all();
-
-        return view('courses.all', compact('courses'));
+        return view('courses.all', compact('courses', 'categories'));
     }
 }

@@ -4,38 +4,47 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use App\Models\Team;
-use App\Models\Game;
-use App\Models\Result;
-use App\Models\Course;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Str;
 
 class Category extends Model
 {
     use HasFactory;
 
-    // protected $fillable = ['name'];
-    protected $guarded = [];
-    
-    public function teams()
+    protected $fillable = [
+        'name',
+        'slug',
+        'description',
+        'icon',
+        'color',
+    ];
+
+    protected static function booted(): void
+    {
+        static::creating(function (Category $category): void {
+            if (empty($category->slug)) {
+                $category->slug = Str::slug($category->name);
+            }
+        });
+    }
+
+    public function courses(): HasMany
+    {
+        return $this->hasMany(Course::class);
+    }
+
+    public function teams(): HasMany
     {
         return $this->hasMany(Team::class);
     }
 
-    public function games()
+    public function games(): HasMany
     {
         return $this->hasMany(Game::class);
     }
 
-    /**
-     * Get the results associated with the category.
-     */
-    public function results()
+    public function results(): HasMany
     {
         return $this->hasMany(Result::class);
-    }
-
-    public function courses()
-    {
-        return $this->hasMany(Course::class);
     }
 }

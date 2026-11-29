@@ -1,35 +1,27 @@
 @extends('layouts.plantilla')
 
-@section('title', 'Categories create')
+@section('title', 'Nueva Especialización')
 
 @section('content')
-    <div class="h-screen bg-gradient-to-r from-purple-900 to-blue-900 flex items-center justify-center">
-        <div class="w-full max-w-md">
-            <div class="bg-white p-10 rounded-lg shadow-2xl">
-                <div class="text-2xl font-semibold text-center text-gray-800">{{ __('New Category:') }}</div>
+<div class="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <h1 class="text-3xl font-extrabold text-white mb-2">Nueva Especialización ML</h1>
+    <p class="text-sm text-slate-400 mb-8">Crea una nueva categoría de Machine Learning en Tensor Academy.</p>
 
-                <div class="mt-8">
-                    <form method="POST" action="{{ route('categories.store') }}">
-                        @csrf
-
-                        <div class="mb-6">
-                            <label for="name" class="block font-medium text-gray-700">{{ __('Name:') }}</label>
-
-                            <input id="name" type="text" class="form-input mt-1 block w-full border-gray-300 focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 rounded-md shadow-sm @error('name') border-red-500 @enderror" name="name" value="{{ old('name') }}" required autofocus>
-
-                            @error('name')
-                                <span class="text-red-500 font-bold text-sm mt-1">{{ $message }}</span>
-                            @enderror
-                        </div>
-
-                        <div class="flex justify-end">
-                            <button type="submit" class="px-4 py-2 bg-indigo-600 text-white rounded hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
-                                {{ __('Create') }}
-                            </button>
-                        </div>
-                    </form>
-                </div>
-            </div>
+    <form action="{{ route('categories.store') }}" method="POST" class="space-y-5 rounded-2xl border border-slate-800 bg-slate-900/70 p-8">
+        @csrf
+        <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">Nombre</label>
+            <input type="text" name="name" required value="{{ old('name') }}" placeholder="Ej. IA Generativa & Multimodal"
+                   class="w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-2.5 text-sm text-white focus:border-indigo-500 focus:outline-none">
         </div>
-    </div>
+        <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">Descripción</label>
+            <textarea name="description" rows="4" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-2.5 text-sm text-white focus:border-indigo-500 focus:outline-none">{{ old('description') }}</textarea>
+        </div>
+        <div class="flex justify-end gap-3 pt-4 border-t border-slate-800">
+            <a href="{{ route('categories.index') }}" class="rounded-xl border border-slate-700 px-5 py-2.5 text-sm font-semibold text-slate-300">Cancelar</a>
+            <button type="submit" class="rounded-xl bg-indigo-600 px-6 py-2.5 text-sm font-semibold text-white hover:bg-indigo-500">Guardar</button>
+        </div>
+    </form>
+</div>
 @endsection

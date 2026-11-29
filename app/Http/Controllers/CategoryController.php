@@ -4,81 +4,72 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use Illuminate\Http\Request;
-use App\Http\Controllers\Controller;
-use App\Http\Requests\StoreCategoryRequest;
-use App\Http\Requests\UpdateCategoryRequest;
-
 use Illuminate\Support\Str;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Foundation\Http\FormRequest;
-
+use Illuminate\Validation\Rule;
 
 class CategoryController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
     public function index()
     {
-        $categories = Category::all();
-       
+        $categories = Category::withCount(['courses', 'teams'])->orderBy('name')->get();
+
         return view('categories.index', compact('categories'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
     public function create()
     {
-        $categories = Category::all();
-
-        return view('categories.create', compact('categories'));
+        return view('categories.create');
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(StoreCategoryRequest $request)
+    public function store(Request $request)
     {
-        $category = Category::create($request->all());
-        return redirect()->route('categories.index', $category)->with('success', 'Category created successfully');
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:120', 'unique:categories,name'],
+            'description' => ['nullable', 'string', 'max:500'],
+            'color' => ['nullable', 'string', 'max:30'],
+        ]);
+
+        $validated['slug'] = Str::slug($validated['name']);
+        $validated['color'] = $validated['color'] ?: 'indigo';
+
+        Category::create($validated);
+
+        return redirect()->route('categories.index')
+            ->with('success', 'Especialización de Machine Learning creada correctamente.');
     }
 
-    /**
-     * Display the specified resource.
-     */
     public function show(Category $category)
     {
-        $categories = DB::table('categories')->get();
-        $teams = DB::table('teams')->get();
+        $category->load(['courses', 'teams']);
 
-        return view('categories.show', compact('category', 'teams', 'categories'));
+        return view('categories.show', compact('category'));
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
     public function edit(Category $category)
     {
         return view('categories.edit', compact('category'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(UpdateCategoryRequest $request, Category $category)
+    public function update(Request $request, Category $category)
     {
-        $category->name = $request->name;
-        $category->save();
-        return redirect()->route('categories.index', $category)->with('success', 'Category updated successfully');
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:120', Rule::unique('categories', 'name')->ignore($category->id)],
+            'description' => ['nullable', 'string', 'max:500'],
+            'color' => ['nullable', 'string', 'max:30'],
+        ]);
+
+        $validated['slug'] = Str::slug($validated['name']);
+        $category->update($validated);
+
+        return redirect()->route('categories.index')
+            ->with('success', 'Especialización actualizada correctamente.');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
     public function destroy(Category $category)
     {
         $category->delete();
-        return redirect()->route('categories.index')->with('success', 'Category deleted successfully');
+
+        return redirect()->route('categories.index')
+            ->with('success', 'Especialización eliminada correctamente.');
     }
 }

@@ -1,77 +1,56 @@
 @extends('layouts.plantilla')
 
-@section('template_title')
-    {{ __('index') }} Player
-@endsection
+@section('title', 'Estudiantes de Tensor Academy')
 
 @section('content')
-    <div class="flex justify-center bg-gradient-to-b from-purple-950 to-purple-500 h-screen">
-        <div class="p-3 bg-transparent mt-8 mb-16">
-            <div class="flex justify-center w-full mx-auto sm:w-2/3 md:w-1/2 lg:w-1/3">
-                <div class="bg-gradient-to-br from-sky-500 to-gray-200 p-6 px-12 rounded">
-                    <h1 class="font-bold text-center text-2xl">Players List:</h1>
-                    <table class="mt-6 mx-auto border-collapse">
-                        <thead>
-                            <tr>
-                                <th class="px-4 py-2">No.</th>
-                                <th class="px-4 py-2">Name</th>
-                                <th class="px-4 py-2">LastName</th>
-                                <th class="px-4 py-2">Age</th>
-                                <th class="px-4 py-2">Role</th>
-                                <th class="px-4 py-2">NIF</th>
-                                <th class="px-4 py-2">Team</th>
-                                <th class="px-4 py-2">Category</th>
-                                <th class="px-4 py-2">Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach ($players as $key => $player)
-                                <tr>
-                                    <td class="border px-4 py-2">{{ $key + 1 }}</td>
-                                    <td class="border px-4 py-2">{{ $player->name }}</td>
-                                    <td class="border px-4 py-2">{{ $player->last_name }}</td>
-                                    <td class="border px-4 py-2">{{ $player->age }}</td>
-                                    <td class="border px-4 py-2">{{ $player->position }}</td>
-                                    <td class="border px-4 py-2">{{ $player->nif }}</td>
-                                    <td class="border px-4 py-2">{{ $player->team ? $player->team->name : 'No team assigned' }}</td>
-                                    <td class="border px-4 py-2">{{ $player->team && $player->team->category ? $player->team->category->name : 'No category assigned' }}</td>
-                                    <td class="border px-4 py-2">
-                                        <div class="flex item-center justify-center space-x-4">
-                                            <a href="{{ route('players.show', $player) }}" title="view">
-                                                <div class="w-4 mr-2 transform hover:text-purple-500 hover:scale-110">
-                                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                                                    </svg>
-                                                    {{ __('View') }}
-                                                </div>
-                                            </a>
-                                            <a href="{{ route('players.edit', $player) }}" title="edit">
-                                                <div class="w-4 mr-2 transform hover:text-purple-500 hover:scale-110">
-                                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
-                                                    </svg>
-                                                    {{ __('Edit') }}
-                                                </div>
-                                            </a>
-                                            <form action="{{ route('players.destroy', $player) }}" method="POST" class="d-inline" title="delete">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Are you sure you want to delete this player?')">
-                                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" class="w-4 mr-2 transform hover:text-purple-500 hover:scale-110">
-                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                                                    </svg>
-                                                    {{ __('Delete') }}
-                                                </button>
-                                            </form>
-                                        </div>
-                                    </td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-                </div>
-            </div>
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+        <div>
+            <p class="text-xs font-mono uppercase tracking-widest text-cyan-400">Comunidad</p>
+            <h1 class="mt-2 text-3xl sm:text-4xl font-extrabold text-white">Directorio de Estudiantes</h1>
         </div>
+        <a href="{{ route('players.create') }}" class="rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white hover:bg-indigo-500 transition shrink-0">
+            + Registrar Estudiante
+        </a>
     </div>
+
+    <div class="overflow-x-auto rounded-2xl border border-slate-800 bg-slate-900/60">
+        <table class="min-w-full divide-y divide-slate-800 text-sm">
+            <thead class="bg-slate-900 text-xs uppercase tracking-wider text-slate-400">
+                <tr>
+                    <th class="px-6 py-4 text-left">Estudiante</th>
+                    <th class="px-6 py-4 text-left">ID / NIF</th>
+                    <th class="px-6 py-4 text-left">Curso ML</th>
+                    <th class="px-6 py-4 text-left">Equipo</th>
+                    <th class="px-6 py-4 text-right">Acciones</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800/80">
+                @forelse ($players as $player)
+                    <tr class="hover:bg-slate-800/40 transition">
+                        <td class="px-6 py-4">
+                            <a href="{{ route('players.show', $player) }}" class="font-semibold text-white hover:text-indigo-300">{{ $player->full_name }}</a>
+                            <span class="block text-xs text-slate-400">{{ $player->email ?? 'Sin email' }}</span>
+                        </td>
+                        <td class="px-6 py-4 font-mono text-xs text-slate-300">{{ $player->nif }}</td>
+                        <td class="px-6 py-4 text-slate-300">{{ $player->course?->name ?? '—' }}</td>
+                        <td class="px-6 py-4 text-cyan-300">{{ $player->team?->name ?? '—' }}</td>
+                        <td class="px-6 py-4 text-right space-x-3 text-xs">
+                            <a href="{{ route('players.edit', $player) }}" class="text-slate-300 hover:text-white">Editar</a>
+                            <form action="{{ route('players.destroy', $player) }}" method="POST" class="inline" onsubmit="return confirm('¿Eliminar estudiante?')">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="text-rose-400 hover:text-rose-300">Eliminar</button>
+                            </form>
+                        </td>
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="5" class="px-6 py-10 text-center text-slate-400">No hay estudiantes registrados todavía.</td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
+</div>
 @endsection

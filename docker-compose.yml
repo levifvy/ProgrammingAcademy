@@ -1,0 +1,79 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: tensor-academy-app
+    restart: unless-stopped
+    ports:
+      - "${APP_PORT:-8080}:8080"
+    env_file:
+      - .env
+    environment:
+      APP_NAME: "${APP_NAME:-Tensor Academy}"
+      APP_ENV: "${APP_ENV:-production}"
+      APP_DEBUG: "${APP_DEBUG:-false}"
+      APP_URL: "${DOCKER_APP_URL:-http://127.0.0.1:8080}"
+      DB_CONNECTION: mysql
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_DATABASE: "${DOCKER_DB_DATABASE:-academy}"
+      DB_USERNAME: "${DOCKER_DB_USERNAME:-tensor}"
+      DB_PASSWORD: "${DOCKER_DB_PASSWORD:-tensor_secret}"
+      WAIT_FOR_DB: "true"
+      RUN_MIGRATIONS: "${RUN_MIGRATIONS:-true}"
+      RUN_SEEDERS: "${RUN_SEEDERS:-true}"
+      PORT: "8080"
+      STRIPE_MODE: "${STRIPE_MODE:-simulator}"
+      STRIPE_KEY: "${STRIPE_KEY:-pk_test_tensorSimulator51MockKey}"
+      STRIPE_SECRET: "${STRIPE_SECRET:-sk_test_tensorSimulator51MockSecret}"
+      STRIPE_WEBHOOK_SECRET: "${STRIPE_WEBHOOK_SECRET:-whsec_tensor_simulator_secret_2026}"
+      STRIPE_API_BASE: "${DOCKER_STRIPE_API_BASE:-http://stripe-mock:12111}"
+      STRIPE_CURRENCY: "${STRIPE_CURRENCY:-eur}"
+    depends_on:
+      db:
+        condition: service_healthy
+      stripe-mock:
+        condition: service_started
+    volumes:
+      - storage_data:/var/www/html/storage/app/public
+    networks:
+      - tensor-net
+
+  stripe-mock:
+    image: stripe/stripe-mock:latest
+    container_name: tensor-academy-stripe-mock
+    restart: unless-stopped
+    ports:
+      - "${STRIPE_MOCK_PORT:-12111}:12111"
+    networks:
+      - tensor-net
+
+  db:
+    image: mysql:8.4
+    container_name: tensor-academy-db
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: "${DOCKER_DB_DATABASE:-academy}"
+      MYSQL_USER: "${DOCKER_DB_USERNAME:-tensor}"
+      MYSQL_PASSWORD: "${DOCKER_DB_PASSWORD:-tensor_secret}"
+      MYSQL_ROOT_PASSWORD: "${DOCKER_DB_ROOT_PASSWORD:-root_secret}"
+    ports:
+      - "${FORWARD_DB_PORT:-3308}:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u$$MYSQL_USER -p$$MYSQL_PASSWORD"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+    networks:
+      - tensor-net
+
+volumes:
+  mysql_data:
+  storage_data:
+
+networks:
+  tensor-net:
+    driver: bridge

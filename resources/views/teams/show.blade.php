@@ -1,62 +1,63 @@
 @extends('layouts.plantilla')
 
-@section('title', 'Team ' . $team->name)
+@section('title', $team->name)
 
 @section('content')
-    <div class="bg-purple-950 py-8">
-        <div class="container mx-auto px-6 text-gray-500 md:px-12 xl:px-40">
-            <div class="md:w-8/12 lg:w-6/12 xl:w-6/12 mx-auto">
-                <div class="rounded-xl bg-fuchsia-400 shadow-xl">
-                    <div class="p-6 sm:p-8">
-                        <div class="space-y-4">
-                            <h2 class="mb-8 text-2xl text-center text-cyan-900 font-bold"><strong>Team: {{$team->name}}</strong></h2>
+<div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <a href="{{ route('teams.index') }}" class="text-xs font-mono text-indigo-400 hover:text-indigo-300">&larr; Todos los equipos</a>
+
+    <div class="mt-4 rounded-3xl border border-slate-800 bg-slate-900/70 p-8">
+        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+            <div>
+                <span class="rounded-lg bg-indigo-500/15 px-3 py-1 text-xs font-semibold text-indigo-300">{{ $team->category->name }}</span>
+                <h1 class="mt-3 text-3xl font-extrabold text-white">{{ $team->name }}</h1>
+                <p class="mt-2 text-slate-300 max-w-2xl">{{ $team->description }}</p>
+            </div>
+            <div class="flex gap-2 shrink-0">
+                <a href="{{ route('teams.edit', $team) }}" class="rounded-xl border border-slate-700 px-4 py-2 text-xs font-semibold text-slate-200 hover:text-white">Editar</a>
+                <form action="{{ route('teams.destroy', $team) }}" method="POST" onsubmit="return confirm('¿Eliminar equipo {{ $team->name }}?')">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" class="rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-2 text-xs font-semibold text-rose-300">Eliminar</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="mt-8 grid grid-cols-2 sm:grid-cols-4 gap-4">
+            <div class="rounded-2xl border border-slate-800 bg-slate-950/70 p-4">
+                <span class="text-xs text-slate-400">Puntuación</span>
+                <p class="mt-1 text-2xl font-bold font-mono text-emerald-400">{{ $team->score }}</p>
+            </div>
+            <div class="rounded-2xl border border-slate-800 bg-slate-950/70 p-4">
+                <span class="text-xs text-slate-400">Precisión Media</span>
+                <p class="mt-1 text-2xl font-bold font-mono text-cyan-300">{{ $team->accuracy_avg }}%</p>
+            </div>
+            <div class="rounded-2xl border border-slate-800 bg-slate-950/70 p-4">
+                <span class="text-xs text-slate-400">Modelos Enviados</span>
+                <p class="mt-1 text-2xl font-bold font-mono text-white">{{ $team->models_submitted }}</p>
+            </div>
+            <div class="rounded-2xl border border-slate-800 bg-slate-950/70 p-4">
+                <span class="text-xs text-slate-400">Retos Ganados</span>
+                <p class="mt-1 text-2xl font-bold font-mono text-indigo-300">{{ $team->challenges_won }}</p>
+            </div>
+        </div>
+
+        <div class="mt-8">
+            <h2 class="text-lg font-bold text-white mb-4">Integrantes ({{ $team->players->count() }})</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                @forelse ($team->players as $student)
+                    <a href="{{ route('players.show', $student) }}" class="rounded-xl border border-slate-800 bg-slate-950/60 p-4 hover:border-indigo-500/40 transition flex items-center justify-between">
+                        <div>
+                            <p class="font-semibold text-white">{{ $student->full_name }}</p>
+                            <p class="text-xs text-slate-400">{{ $student->email ?? $student->nif }}</p>
                         </div>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            <div class="group h-12 px-6 border-2 border-gray-300 rounded transition duration-300 hover:border-blue-400 focus:bg-blue-50 active:bg-blue-100 flex items-center justify-center">
-                                <span class="block w-max font-semibold tracking-wide text-gray-700 text-sm transition duration-300 group-hover:text-blue-600 sm:text-base"><p><strong>{{$team->category->name}}</strong></p></span>
-                            </div>
-                            <div class="group h-12 px-6 border-2 border-gray-300 rounded transition duration-300 hover:border-blue-400 focus:bg-blue-50 active:bg-blue-100 flex items-center justify-center">
-                                <span class="block w-max font-semibold tracking-wide text-gray-700 text-sm transition duration-300 group-hover:text-blue-600 sm:text-base"><p><strong>Score: </strong>{{$team->score}}</p></span>
-                            </div>
-                        </div>
-                        <div class="mt-4">
-                            <strong>Description: </strong>
-                            <span class="block w-auto font-semibold tracking-wide text-gray-700 hover:text-blue-600 text-sm transition duration-300 sm:text-base items-center justify-center"><p>{{$team->description}}</p></span>
-                        </div>
-                        <div class="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            <div class="mt-4">
-                                <strong title="Encourages innovative problem-solving">Creativity: </strong>
-                                <input class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline" id="goals" type="number" min="0" name="goals" value="{{old('goals', $team->goals)}}" placeholder="0" readonly>
-                            </div>
-                            <div class="mt-4">
-                                <strong title="Identifies areas for optimization">Inefficiency: </strong>
-                                <input class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline" id="fouls_commited" type="number" min="0" name="fouls_commited" value="{{old('fouls_commited', $team->fouls_commited)}}" placeholder="0" readonly>
-                            </div>
-                            <div class="mt-4">
-                                <strong title="Emphasizes collaboration and communication">Teamwork: </strong>
-                                <input class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline" id="fouls_received" type="number"  name="fouls_received" min="0" value="{{old('fouls_received', $team->fouls_received)}}" placeholder="0" readonly>
-                            </div>
-                            <div class="mt-4">
-                                <strong title="Discourages unoriginal solutions">Derivative🟥: </strong>
-                                <input class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline" id="red_cards" type="number" name="red_cards" min="0" value="{{old('red_cards', $team->red_cards)}}" placeholder="0" readonly>
-                            </div>
-                            <div class="mt-4">
-                                <strong title="Highlights the importance of clear communication">Miscommunication🟨: </strong>
-                                <input class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline" id="yellow_cards" name="yellow_cards" type="number" min="0" value="{{old('yellow_cards', $team->yellow_cards)}}" placeholder="0" readonly>
-                            </div>
-                        </div>
-                        <div class="flex items-center space-x-4 mt-4 justify-center">
-                            <a href="{{route('teams.index')}}" class="py-2 px-4 bg-gray-400 text-white rounded-lg hover:bg-blue-500">Back to Teams</a>
-                            <a href="{{route('teams.edit', $team)}}" class="py-2 px-4 bg-gray-400 text-white rounded-lg hover:bg-blue-500">Edit Team</a>
-                            <form action="{{route('teams.destroy', $team)}}" method="POST" onsubmit="return confirm('Are you sure to delete this team: {{$team->name}}?')">
-                                @csrf
-                                @method('delete')
-                                <button type="submit" class="py-2 px-4 bg-gray-500 text-white rounded-lg hover:bg-red-600">Delete Team</button>
-                            </form>
-                        </div>
-                    </div>
-                </div>
+                        <span class="text-xs font-mono text-cyan-400">Ver perfil &rarr;</span>
+                    </a>
+                @empty
+                    <p class="text-sm text-slate-400">Aún no hay estudiantes asignados a este equipo.</p>
+                @endforelse
             </div>
         </div>
     </div>
+</div>
 @endsection

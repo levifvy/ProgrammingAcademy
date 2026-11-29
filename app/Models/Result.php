@@ -2,36 +2,39 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Result extends Model
 {
+    use HasFactory;
+
     protected $fillable = [
         'category_id',
         'team_id',
-        'goals',
-        'fouls_commited',
-        'fouls_received',
-        'red_cards',
-        'yellow_cards',
+        'accuracy',
+        'f1_score',
+        'latency_ms',
         'match_results',
         'score',
     ];
 
-    /**
-     * Get the category associated with the result.
-     */
-    public function category()
+    protected function casts(): array
+    {
+        return [
+            'accuracy' => 'decimal:2',
+            'f1_score' => 'decimal:2',
+        ];
+    }
+
+    public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);
     }
 
-    /**
-     * Get the team associated with the result.
-     */
-    public function team()
+    public function team(): BelongsTo
     {
         return $this->belongsTo(Team::class);
-    }    
+    }
 }
-
