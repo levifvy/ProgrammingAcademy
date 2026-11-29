@@ -10,9 +10,11 @@
             <h1 class="mt-2 text-3xl sm:text-4xl font-extrabold text-white">Especializaciones en Machine Learning</h1>
             <p class="mt-2 text-slate-400">Organiza tu formación por áreas clave de la Inteligencia Artificial.</p>
         </div>
-        <a href="{{ route('categories.create') }}" class="rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white hover:bg-indigo-500 transition shrink-0">
-            + Nueva Especialización
-        </a>
+        @can('admin')
+            <a href="{{ route('categories.create') }}" class="rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white hover:bg-indigo-500 transition shrink-0">
+                + Nueva Especialización
+            </a>
+        @endcan
     </div>
 
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -30,14 +32,16 @@
 
                 <div class="mt-6 pt-4 border-t border-slate-800 flex items-center justify-between text-xs">
                     <a href="{{ route('categories.show', $category) }}" class="font-semibold text-cyan-400 hover:text-cyan-300">Ver cursos &rarr;</a>
-                    <div class="flex items-center gap-3">
-                        <a href="{{ route('categories.edit', $category) }}" class="text-slate-400 hover:text-white">Editar</a>
-                        <form action="{{ route('categories.destroy', $category) }}" method="POST" onsubmit="return confirm('¿Eliminar esta especialización y sus cursos asociados?')">
-                            @csrf
-                            @method('DELETE')
-                            <button type="submit" class="text-rose-400 hover:text-rose-300">Eliminar</button>
-                        </form>
-                    </div>
+                    @can('admin')
+                        <div class="flex items-center gap-3">
+                            <a href="{{ route('categories.edit', $category) }}" class="text-slate-400 hover:text-white">Editar</a>
+                            <form action="{{ route('categories.destroy', $category) }}" method="POST" onsubmit="return confirm('¿Eliminar esta especialización y sus cursos asociados?')">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="text-rose-400 hover:text-rose-300">Eliminar</button>
+                            </form>
+                        </div>
+                    @endcan
                 </div>
             </div>
         @endforeach

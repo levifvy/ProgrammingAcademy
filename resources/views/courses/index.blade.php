@@ -10,10 +10,12 @@
             <h1 class="mt-2 text-3xl sm:text-4xl font-extrabold text-white">Cursos de Machine Learning</h1>
             <p class="mt-2 text-slate-400">Explora programas prácticos en ML supervisado, Deep Learning, LLMs, Computer Vision y MLOps.</p>
         </div>
-        <a href="{{ route('courses.create') }}"
-           class="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white hover:bg-indigo-500 transition shrink-0">
-            + Nuevo Curso ML
-        </a>
+        @can('admin')
+            <a href="{{ route('courses.create') }}"
+               class="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white hover:bg-indigo-500 transition shrink-0">
+                + Nuevo Curso ML
+            </a>
+        @endcan
     </div>
 
     <form method="GET" action="{{ route('courses.index') }}" class="mb-10 grid grid-cols-1 md:grid-cols-4 gap-4 rounded-2xl border border-slate-800 bg-slate-900/60 p-4">

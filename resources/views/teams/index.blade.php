@@ -10,9 +10,11 @@
             <h1 class="mt-2 text-3xl sm:text-4xl font-extrabold text-white">Equipos de Machine Learning</h1>
             <p class="mt-2 text-slate-400">Colabora en laboratorios, entrena modelos y compite en los benchmarks de Tensor Academy.</p>
         </div>
-        <a href="{{ route('teams.create') }}" class="rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white hover:bg-indigo-500 transition shrink-0">
-            + Nuevo Equipo ML
-        </a>
+        @can('admin')
+            <a href="{{ route('teams.create') }}" class="rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white hover:bg-indigo-500 transition shrink-0">
+                + Nuevo Equipo ML
+            </a>
+        @endcan
     </div>
 
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">

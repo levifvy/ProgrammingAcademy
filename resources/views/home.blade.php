@@ -102,7 +102,7 @@
             </article>
         @empty
             <div class="col-span-full rounded-2xl border border-slate-800 bg-slate-900/60 p-8 text-center text-slate-400">
-                Aún no hay cursos destacados. <a href="{{ route('courses.create') }}" class="text-indigo-400 underline">Crea el primero</a>.
+                Aún no hay cursos destacados.@can('admin') <a href="{{ route('courses.create') }}" class="text-indigo-400 underline">Crea el primero</a>.@endcan
             </div>
         @endforelse
     </div>

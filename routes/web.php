@@ -1,5 +1,8 @@
 <?php
 
+use App\Http\Controllers\Admin\AdminController;
+use App\Http\Controllers\Admin\AdminUserController;
+use App\Http\Controllers\Admin\AdminViewConfigController;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Auth\OAuthController;
 use App\Http\Controllers\CategoryController;
@@ -40,14 +43,21 @@ Route::get('health', function () {
 
 // Public pages
 Route::get('/', HomeController::class)->name('home');
-Route::get('all', [CourseListController::class, 'all'])->name('courses.all');
-Route::get('contactUs', [ContactUsController::class, 'index'])->name('contactUs.index');
-Route::post('contactUs', [ContactUsController::class, 'store'])->name('contactUs.store');
 Route::view('about', 'about')->name('about');
 Route::view('ourteam', 'ourteam')->name('ourteam');
 Route::view('levi', 'levi')->name('levi');
-Route::view('plans', 'plans')->name('plans');
 Route::view('sites', 'sites')->name('sites');
+
+Route::middleware('view.access:courses')->group(function () {
+    Route::get('all', [CourseListController::class, 'all'])->name('courses.all');
+});
+Route::middleware('view.access:plans')->group(function () {
+    Route::view('plans', 'plans')->name('plans');
+});
+Route::middleware('view.access:contact')->group(function () {
+    Route::get('contactUs', [ContactUsController::class, 'index'])->name('contactUs.index');
+    Route::post('contactUs', [ContactUsController::class, 'store'])->name('contactUs.store');
+});
 
 // Guest Email/Password Authentication
 Route::middleware('guest')->group(function () {
@@ -61,7 +71,7 @@ Route::middleware('guest')->group(function () {
 Route::get('auth/{provider}/redirect', [OAuthController::class, 'redirect'])->name('oauth.redirect');
 Route::get('auth/{provider}/callback', [OAuthController::class, 'callback'])->name('oauth.callback');
 
-// Authenticated user panel & protected management routes
+// Authenticated user panel
 Route::middleware('auth')->group(function () {
     Route::post('logout', [AuthController::class, 'logout'])->name('logout');
     Route::get('dashboard', DashboardController::class)->name('dashboard');
@@ -69,6 +79,23 @@ Route::middleware('auth')->group(function () {
     Route::delete('dashboard/oauth', [OAuthController::class, 'unlink'])->name('oauth.unlink');
     Route::get('payments', [PaymentController::class, 'index'])->name('payments.index');
     Route::post('payments/{payment}/refund', [PaymentController::class, 'refund'])->name('payments.refund');
+});
+
+// Exclusive Administrator Panel & Content Creation/Management routes (registered before /index & /show wildcards)
+Route::middleware(['auth', 'admin'])->group(function () {
+    Route::prefix('admin')->name('admin.')->group(function () {
+        Route::get('/', [AdminController::class, 'index'])->name('dashboard');
+        Route::get('/content', [AdminController::class, 'content'])->name('content.index');
+        Route::delete('/messages/{contactMessage}', [AdminController::class, 'destroyMessage'])->name('messages.destroy');
+
+        Route::get('/views', [AdminViewConfigController::class, 'index'])->name('views.index');
+        Route::patch('/views/{viewSetting}', [AdminViewConfigController::class, 'update'])->name('views.update');
+
+        Route::get('/users', [AdminUserController::class, 'index'])->name('users.index');
+        Route::post('/users', [AdminUserController::class, 'store'])->name('users.store');
+        Route::patch('/users/{user}/role', [AdminUserController::class, 'updateRole'])->name('users.role.update');
+        Route::delete('/users/{user}', [AdminUserController::class, 'destroy'])->name('users.destroy');
+    });
 
     Route::resource('courses', CourseController::class)->only(['create', 'store', 'edit', 'update', 'destroy']);
     Route::resource('categories', CategoryController::class)->only(['create', 'store', 'edit', 'update', 'destroy']);
@@ -79,14 +106,26 @@ Route::middleware('auth')->group(function () {
     Route::resource('results', ResultController::class)->only(['edit', 'update']);
 });
 
-// Public catalog & community read routes (registered after /create to avoid wildcard conflicts)
-Route::resource('courses', CourseController::class)->only(['index', 'show']);
-Route::post('courses/{course}/enroll', [CourseController::class, 'enroll'])->name('courses.enroll');
-Route::resource('categories', CategoryController::class)->only(['index', 'show']);
-Route::resource('teams', TeamController::class)->only(['index', 'show']);
-Route::resource('players', PlayerController::class)->only(['index', 'show']);
-Route::resource('games', GameController::class)->only(['index', 'show']);
-Route::resource('results', ResultController::class)->only(['index', 'show']);
+// Public / configurable user view routes (registered after /create to avoid wildcard conflicts)
+Route::middleware('view.access:courses')->group(function () {
+    Route::resource('courses', CourseController::class)->only(['index', 'show']);
+    Route::post('courses/{course}/enroll', [CourseController::class, 'enroll'])->name('courses.enroll');
+});
+Route::middleware('view.access:categories')->group(function () {
+    Route::resource('categories', CategoryController::class)->only(['index', 'show']);
+});
+Route::middleware('view.access:teams')->group(function () {
+    Route::resource('teams', TeamController::class)->only(['index', 'show']);
+});
+Route::middleware('view.access:players')->group(function () {
+    Route::resource('players', PlayerController::class)->only(['index', 'show']);
+});
+Route::middleware('view.access:games')->group(function () {
+    Route::resource('games', GameController::class)->only(['index', 'show']);
+});
+Route::middleware('view.access:results')->group(function () {
+    Route::resource('results', ResultController::class)->only(['index', 'show']);
+});
 
 // Stripe Checkout Simulator & Signed Webhooks
 Route::post('checkout/course/{course}', [PaymentController::class, 'startCourseCheckout'])->name('checkout.course');

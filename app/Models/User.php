@@ -13,6 +13,10 @@ class User extends Authenticatable
 {
     use HasApiTokens, HasFactory, Notifiable;
 
+    public const ROLE_ADMIN = 'admin';
+    public const ROLE_STUDENT = 'student';
+    public const ROLES = [self::ROLE_STUDENT, self::ROLE_ADMIN];
+
     protected $fillable = [
         'name',
         'email',
@@ -52,7 +56,17 @@ class User extends Authenticatable
 
     public function isAdmin(): bool
     {
-        return $this->role === 'admin';
+        return $this->role === self::ROLE_ADMIN;
+    }
+
+    public function isStudent(): bool
+    {
+        return $this->role !== self::ROLE_ADMIN;
+    }
+
+    public function roleLabel(): string
+    {
+        return $this->isAdmin() ? 'Administrador' : 'Usuario común';
     }
 
     public function enrollments(): HasMany

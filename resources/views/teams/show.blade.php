@@ -13,14 +13,16 @@
                 <h1 class="mt-3 text-3xl font-extrabold text-white">{{ $team->name }}</h1>
                 <p class="mt-2 text-slate-300 max-w-2xl">{{ $team->description }}</p>
             </div>
-            <div class="flex gap-2 shrink-0">
-                <a href="{{ route('teams.edit', $team) }}" class="rounded-xl border border-slate-700 px-4 py-2 text-xs font-semibold text-slate-200 hover:text-white">Editar</a>
-                <form action="{{ route('teams.destroy', $team) }}" method="POST" onsubmit="return confirm('¿Eliminar equipo {{ $team->name }}?')">
-                    @csrf
-                    @method('DELETE')
-                    <button type="submit" class="rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-2 text-xs font-semibold text-rose-300">Eliminar</button>
-                </form>
-            </div>
+            @can('admin')
+                <div class="flex gap-2 shrink-0">
+                    <a href="{{ route('teams.edit', $team) }}" class="rounded-xl border border-slate-700 px-4 py-2 text-xs font-semibold text-slate-200 hover:text-white">Editar</a>
+                    <form action="{{ route('teams.destroy', $team) }}" method="POST" onsubmit="return confirm('¿Eliminar equipo {{ $team->name }}?')">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-2 text-xs font-semibold text-rose-300">Eliminar</button>
+                    </form>
+                </div>
+            @endcan
         </div>
 
         <div class="mt-8 grid grid-cols-2 sm:grid-cols-4 gap-4">

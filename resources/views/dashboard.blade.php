@@ -15,7 +15,7 @@
             @endif
             <div>
                 <div class="flex flex-wrap items-center gap-2">
-                    <span class="rounded-full bg-indigo-500/15 px-2.5 py-0.5 text-[11px] font-mono uppercase text-indigo-300">{{ $user->role }}</span>
+                    <span class="rounded-full bg-indigo-500/15 px-2.5 py-0.5 text-[11px] font-mono uppercase text-indigo-300">{{ $user->roleLabel() }}</span>
                     @if ($user->oauth_provider)
                         <span class="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-mono text-emerald-300">
                             OAuth2: {{ ucfirst($user->oauth_provider) }} conectado
@@ -28,6 +28,11 @@
         </div>
 
         <div class="flex flex-wrap gap-3">
+            @can('admin')
+                <a href="{{ route('admin.dashboard') }}" class="rounded-xl border border-indigo-500/40 bg-indigo-500/15 px-5 py-2.5 text-sm font-semibold text-indigo-200 hover:bg-indigo-600 hover:text-white transition">
+                    Panel de Administrador
+                </a>
+            @endcan
             <a href="{{ route('courses.index') }}" class="rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-500 transition">
                 Explorar Cursos ML
             </a>
@@ -198,15 +203,31 @@
         </div>
 
         <aside class="space-y-6">
-            <div class="rounded-2xl border border-slate-800 bg-slate-900/60 p-6">
-                <h2 class="text-sm font-bold uppercase tracking-wider text-slate-300 mb-4">Accesos de Gestión</h2>
-                <div class="space-y-2 text-sm">
-                    <a href="{{ route('courses.create') }}" class="block rounded-xl border border-slate-800 bg-slate-950/60 px-4 py-2.5 text-slate-200 hover:border-indigo-500/50">+ Nuevo Curso ML</a>
-                    <a href="{{ route('categories.create') }}" class="block rounded-xl border border-slate-800 bg-slate-950/60 px-4 py-2.5 text-slate-200 hover:border-indigo-500/50">+ Nueva Especialización</a>
-                    <a href="{{ route('teams.create') }}" class="block rounded-xl border border-slate-800 bg-slate-950/60 px-4 py-2.5 text-slate-200 hover:border-indigo-500/50">+ Nuevo Equipo ML</a>
-                    <a href="{{ route('games.create') }}" class="block rounded-xl border border-slate-800 bg-slate-950/60 px-4 py-2.5 text-slate-200 hover:border-indigo-500/50">+ Nueva Competición</a>
+            @can('admin')
+                <div class="rounded-2xl border border-indigo-500/30 bg-slate-900/60 p-6">
+                    <h2 class="text-sm font-bold uppercase tracking-wider text-indigo-300 mb-4">Accesos de Gestión (Admin)</h2>
+                    <div class="space-y-2 text-sm">
+                        <a href="{{ route('admin.dashboard') }}" class="block rounded-xl border border-indigo-500/40 bg-indigo-500/10 px-4 py-2.5 font-semibold text-indigo-200 hover:bg-indigo-600 hover:text-white transition">Panel de Administrador</a>
+                        <a href="{{ route('admin.views.index') }}" class="block rounded-xl border border-slate-800 bg-slate-950/60 px-4 py-2.5 text-slate-200 hover:border-indigo-500/50">Gestionar Vistas de Usuario</a>
+                        <a href="{{ route('admin.users.index') }}" class="block rounded-xl border border-slate-800 bg-slate-950/60 px-4 py-2.5 text-slate-200 hover:border-indigo-500/50">Usuarios y Roles</a>
+                        <a href="{{ route('courses.create') }}" class="block rounded-xl border border-slate-800 bg-slate-950/60 px-4 py-2.5 text-slate-200 hover:border-indigo-500/50">+ Nuevo Curso ML</a>
+                        <a href="{{ route('categories.create') }}" class="block rounded-xl border border-slate-800 bg-slate-950/60 px-4 py-2.5 text-slate-200 hover:border-indigo-500/50">+ Nueva Especialización</a>
+                        <a href="{{ route('teams.create') }}" class="block rounded-xl border border-slate-800 bg-slate-950/60 px-4 py-2.5 text-slate-200 hover:border-indigo-500/50">+ Nuevo Equipo ML</a>
+                        <a href="{{ route('games.create') }}" class="block rounded-xl border border-slate-800 bg-slate-950/60 px-4 py-2.5 text-slate-200 hover:border-indigo-500/50">+ Nueva Competición</a>
+                    </div>
                 </div>
-            </div>
+            @else
+                <div class="rounded-2xl border border-slate-800 bg-slate-900/60 p-6">
+                    <h2 class="text-sm font-bold uppercase tracking-wider text-slate-300 mb-4">Accesos Rápidos</h2>
+                    <div class="space-y-2 text-sm">
+                        <a href="{{ route('courses.index') }}" class="block rounded-xl border border-slate-800 bg-slate-950/60 px-4 py-2.5 text-slate-200 hover:border-indigo-500/50">Catálogo de Cursos ML</a>
+                        <a href="{{ route('categories.index') }}" class="block rounded-xl border border-slate-800 bg-slate-950/60 px-4 py-2.5 text-slate-200 hover:border-indigo-500/50">Rutas de Especialización</a>
+                        <a href="{{ route('games.index') }}" class="block rounded-xl border border-slate-800 bg-slate-950/60 px-4 py-2.5 text-slate-200 hover:border-indigo-500/50">Competiciones &amp; Benchmarks</a>
+                        <a href="{{ route('plans') }}" class="block rounded-xl border border-slate-800 bg-slate-950/60 px-4 py-2.5 text-slate-200 hover:border-indigo-500/50">Planes de Suscripción</a>
+                        <a href="{{ route('payments.index') }}" class="block rounded-xl border border-slate-800 bg-slate-950/60 px-4 py-2.5 text-slate-200 hover:border-indigo-500/50">Mis Pagos y Facturas</a>
+                    </div>
+                </div>
+            @endcan
 
             <div class="rounded-2xl border border-slate-800 bg-slate-900/60 p-6">
                 <h2 class="text-sm font-bold uppercase tracking-wider text-slate-300 mb-4">Recomendados para ti</h2>

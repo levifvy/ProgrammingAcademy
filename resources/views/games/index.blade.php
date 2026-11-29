@@ -10,9 +10,11 @@
             <h1 class="mt-2 text-3xl sm:text-4xl font-extrabold text-white">Competiciones de Machine Learning</h1>
             <p class="mt-2 text-slate-400">Desafíos técnicos entre equipos sobre datasets reales y métricas estandarizadas.</p>
         </div>
-        <a href="{{ route('games.create') }}" class="rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white hover:bg-indigo-500 transition shrink-0">
-            + Nueva Competición
-        </a>
+        @can('admin')
+            <a href="{{ route('games.create') }}" class="rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white hover:bg-indigo-500 transition shrink-0">
+                + Nueva Competición
+            </a>
+        @endcan
     </div>
 
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -37,7 +39,9 @@
                 </div>
                 <div class="mt-5 pt-4 border-t border-slate-800 flex items-center justify-between text-xs">
                     <a href="{{ route('games.show', $game) }}" class="font-semibold text-indigo-400 hover:text-indigo-300">Ver detalles &rarr;</a>
-                    <a href="{{ route('games.edit', $game) }}" class="text-slate-400 hover:text-white">Editar</a>
+                    @can('admin')
+                        <a href="{{ route('games.edit', $game) }}" class="text-slate-400 hover:text-white">Editar</a>
+                    @endcan
                 </div>
             </article>
         @empty

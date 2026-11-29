@@ -10,6 +10,7 @@ use App\Models\Player;
 use App\Models\Result;
 use App\Models\Team;
 use App\Models\User;
+use App\Models\UserViewSetting;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 
@@ -21,11 +22,23 @@ class DatabaseSeeder extends Seeder
             ['email' => 'admin@tensoracademy.ai'],
             [
                 'name' => 'Levi Flores',
-                'role' => 'admin',
+                'role' => User::ROLE_ADMIN,
                 'password' => Hash::make('tensor2026'),
                 'email_verified_at' => now(),
             ]
         );
+
+        User::updateOrCreate(
+            ['email' => 'estudiante@tensoracademy.ai'],
+            [
+                'name' => 'Lucía Fernández',
+                'role' => User::ROLE_STUDENT,
+                'password' => Hash::make('tensor2026'),
+                'email_verified_at' => now(),
+            ]
+        );
+
+        UserViewSetting::syncDefaults();
 
         $categoriesData = [
             [

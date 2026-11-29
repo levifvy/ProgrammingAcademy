@@ -2,9 +2,11 @@
 
 namespace App\Providers;
 
-use Illuminate\Support\ServiceProvider;
+use App\Services\UserViewConfigService;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\View;
+use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -26,5 +28,12 @@ class AppServiceProvider extends ServiceProvider
             Paginator::useTailwind()
             
         ]);
+
+        View::composer('layouts.partials.header', function ($view): void {
+            $view->with(
+                'navLinks',
+                app(UserViewConfigService::class)->navigationLinksFor(auth()->user())
+            );
+        });
     }
 }

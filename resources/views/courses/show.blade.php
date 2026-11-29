@@ -119,18 +119,20 @@
                 </form>
             </div>
 
-            <div class="rounded-2xl border border-slate-800 bg-slate-900/60 p-5 flex items-center justify-between gap-3">
-                <a href="{{ route('courses.edit', $course) }}" class="flex-1 rounded-xl border border-slate-700 bg-slate-800/80 px-4 py-2.5 text-center text-xs font-semibold text-slate-200 hover:text-white">
-                    Editar curso
-                </a>
-                <form action="{{ route('courses.destroy', $course) }}" method="POST" class="flex-1" onsubmit="return confirm('¿Eliminar el curso {{ $course->name }}?')">
-                    @csrf
-                    @method('DELETE')
-                    <button type="submit" class="w-full rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-2.5 text-xs font-semibold text-rose-300 hover:bg-rose-500/20">
-                        Eliminar
-                    </button>
-                </form>
-            </div>
+            @can('admin')
+                <div class="rounded-2xl border border-slate-800 bg-slate-900/60 p-5 flex items-center justify-between gap-3">
+                    <a href="{{ route('courses.edit', $course) }}" class="flex-1 rounded-xl border border-slate-700 bg-slate-800/80 px-4 py-2.5 text-center text-xs font-semibold text-slate-200 hover:text-white">
+                        Editar curso
+                    </a>
+                    <form action="{{ route('courses.destroy', $course) }}" method="POST" class="flex-1" onsubmit="return confirm('¿Eliminar el curso {{ $course->name }}?')">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="w-full rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-2.5 text-xs font-semibold text-rose-300 hover:bg-rose-500/20">
+                            Eliminar
+                        </button>
+                    </form>
+                </div>
+            @endcan
 
             @if ($relatedCourses->isNotEmpty())
                 <div class="rounded-2xl border border-slate-800 bg-slate-900/60 p-6">
