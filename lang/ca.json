@@ -792,5 +792,6 @@
     "Última Modificación": "Última modificació",
     "Últimas cuentas registradas con su rol actual.": "Últims comptes registrats amb el seu rol actual.",
     "Últimos Eventos Webhook Verificados (Admin)": "Últims esdeveniments Webhook verificats (Admin)",
-    "Únete gratis y sube tus proyectos": "Uneix-te gratis i puja els teus projectes"
+    "Únete gratis y sube tus proyectos": "Uneix-te gratis i puja els teus projectes",
+    "Ya existe una cuenta con este correo sin verificar. Inicia sesión con tu contraseña y vincula :provider desde tu panel.": "Ja existeix un compte amb aquest correu sense verificar. Inicia sessió amb la teva contrasenya i vincula :provider des del teu tauler."
 }

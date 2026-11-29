@@ -101,9 +101,6 @@ class CourseAccessService
     {
         return Payment::query()
             ->where('status', 'succeeded')
-            ->where(function ($query) use ($user) {
-                $query->where('user_id', $user->id)
-                    ->orWhere('customer_email', $user->email);
-            });
+            ->ownedBy($user);
     }
 }

@@ -13,12 +13,29 @@ use App\Models\Team;
 use App\Models\User;
 use App\Models\UserViewSetting;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
 class DatabaseSeeder extends Seeder
 {
+    /**
+     * Demo data is only loaded into an empty database, so running this on every
+     * container start never resets passwords, payments or edited content.
+     */
     public function run(): void
+    {
+        if (User::query()->exists() || Category::query()->exists()) {
+            $this->command?->info('La base de datos ya contiene datos: se omiten los datos demo.');
+
+            return;
+        }
+
+        // All or nothing: a partial seed would otherwise be skipped on the next start
+        DB::transaction(fn () => $this->seedDemoData());
+    }
+
+    private function seedDemoData(): void
     {
         User::updateOrCreate(
             ['email' => 'admin@tensoracademy.ai'],

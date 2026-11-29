@@ -30,7 +30,7 @@ class CategoryController extends Controller
         ]);
 
         $validated['slug'] = Str::slug($validated['name']);
-        $validated['color'] = $validated['color'] ?: 'indigo';
+        $validated['color'] = ($validated['color'] ?? null) ?: 'indigo';
 
         Category::create($validated);
 
@@ -59,6 +59,7 @@ class CategoryController extends Controller
         ]);
 
         $validated['slug'] = Str::slug($validated['name']);
+        $validated['color'] = ($validated['color'] ?? null) ?: $category->color;
         $category->update($validated);
 
         return redirect()->route('categories.index')

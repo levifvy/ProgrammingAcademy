@@ -50,7 +50,7 @@ services:
         value: "true"
       - key: RUN_MIGRATIONS
         value: "true"
-      # Pon RUN_SEEDERS=false tras el primer despliegue correcto
+      # Los datos demo solo se cargan si la base de datos está vacía
       - key: RUN_SEEDERS
         value: "true"
       - key: STRIPE_MODE
@@ -59,8 +59,9 @@ services:
         value: pk_test_tensorSimulator51MockKey
       - key: STRIPE_SECRET
         value: sk_test_tensorSimulator51MockSecret
+      # Con Stripe real, sustitúyelo por el whsec_... de tu endpoint
       - key: STRIPE_WEBHOOK_SECRET
-        value: whsec_tensor_simulator_secret_2026
+        generateValue: true
       - key: STRIPE_API_BASE
         value: http://127.0.0.1:12111
       - key: STRIPE_CURRENCY

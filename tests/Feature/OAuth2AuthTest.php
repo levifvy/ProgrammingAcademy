@@ -75,7 +75,7 @@ class OAuth2AuthTest extends TestCase
         $this->assertNotNull($user->email_verified_at);
     }
 
-    public function test_oauth2_github_links_to_existing_account_by_email(): void
+    public function test_oauth2_github_links_to_existing_verified_account_by_email(): void
     {
         $existing = User::create([
             'name' => 'Yann LeCun',
@@ -83,6 +83,7 @@ class OAuth2AuthTest extends TestCase
             'password' => 'SecretPass123',
             'role' => 'student',
         ]);
+        $existing->forceFill(['email_verified_at' => now()])->save();
 
         $abstractUser = Mockery::mock(SocialiteUser::class);
         $abstractUser->token = 'gh-token-abc';

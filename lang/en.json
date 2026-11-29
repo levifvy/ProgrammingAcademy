@@ -792,5 +792,6 @@
     "Última Modificación": "Last Modified",
     "Últimas cuentas registradas con su rol actual.": "Latest registered accounts with their current role.",
     "Últimos Eventos Webhook Verificados (Admin)": "Latest Verified Webhook Events (Admin)",
-    "Únete gratis y sube tus proyectos": "Join for free and upload your projects"
+    "Únete gratis y sube tus proyectos": "Join for free and upload your projects",
+    "Ya existe una cuenta con este correo sin verificar. Inicia sesión con tu contraseña y vincula :provider desde tu panel.": "An account with this unverified email already exists. Sign in with your password and link :provider from your dashboard."
 }

@@ -35,7 +35,7 @@ return [
         'mode' => env('STRIPE_MODE', 'simulator'),
         'key' => env('STRIPE_KEY', 'pk_test_tensorSimulator51MockKey'),
         'secret' => env('STRIPE_SECRET', 'sk_test_tensorSimulator51MockSecret'),
-        'webhook_secret' => env('STRIPE_WEBHOOK_SECRET', 'whsec_tensor_simulator_secret_2026'),
+        'webhook_secret' => env('STRIPE_WEBHOOK_SECRET'),
         'api_base' => env('STRIPE_API_BASE', 'http://127.0.0.1:12111'),
         'currency' => env('STRIPE_CURRENCY', 'eur'),
     ],

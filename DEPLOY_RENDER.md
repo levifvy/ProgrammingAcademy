@@ -99,7 +99,7 @@ Copia el valor completo (`base64:...`).
    - Estudiante Pro: `pro@tensoracademy.ai`
 3. Prueba el selector de idioma (ES/EN/FR/CA/DE) y el botón claro/oscuro.
 
-> **Seguridad:** tras el primer despliegue cambia la contraseña del admin desde el panel, o pon `RUN_SEEDERS=false` si no quieres que los usuarios demo se restablezcan con `tensor2026` en cada arranque.
+> **Seguridad:** los usuarios demo se crean con la contraseña pública `tensor2026`. Si no quieres una demo abierta, cambia la contraseña del admin desde su panel tras el primer despliegue. Los datos demo solo se cargan si la base de datos está vacía, así que los reinicios no deshacen tus cambios.
 
 ---
 

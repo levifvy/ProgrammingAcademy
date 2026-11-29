@@ -27,7 +27,7 @@ services:
       STRIPE_MODE: "${STRIPE_MODE:-simulator}"
       STRIPE_KEY: "${STRIPE_KEY:-pk_test_tensorSimulator51MockKey}"
       STRIPE_SECRET: "${STRIPE_SECRET:-sk_test_tensorSimulator51MockSecret}"
-      STRIPE_WEBHOOK_SECRET: "${STRIPE_WEBHOOK_SECRET:-whsec_tensor_simulator_secret_2026}"
+      STRIPE_WEBHOOK_SECRET: "${STRIPE_WEBHOOK_SECRET:-}"
       STRIPE_API_BASE: "${DOCKER_STRIPE_API_BASE:-http://stripe-mock:12111}"
       STRIPE_CURRENCY: "${STRIPE_CURRENCY:-eur}"
     depends_on:

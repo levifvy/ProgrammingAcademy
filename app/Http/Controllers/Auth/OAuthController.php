@@ -100,7 +100,7 @@ class OAuthController extends Controller
             }
 
             $currentUser->fill($oauthData);
-            if (! $currentUser->email_verified_at) {
+            if (! $currentUser->hasConfirmedEmail() && Str::lower($currentUser->email) === $email) {
                 $currentUser->forceFill(['email_verified_at' => now()]);
             }
             $currentUser->save();
@@ -116,11 +116,19 @@ class OAuthController extends Controller
 
         if (! $user) {
             $user = User::where('email', $email)->first();
+
+            // Anyone could have registered this address: never merge into an unverified
+            // account, or its creator's password and sessions would keep working.
+            if ($user && ! $user->hasConfirmedEmail()) {
+                return redirect()->route('login')->withErrors([
+                    'oauth' => __('Ya existe una cuenta con este correo sin verificar. Inicia sesión con tu contraseña y vincula :provider desde tu panel.', ['provider' => ucfirst($provider)]),
+                ]);
+            }
         }
 
         if ($user) {
             $user->fill($oauthData);
-            if (! $user->email_verified_at) {
+            if (! $user->hasConfirmedEmail() && Str::lower($user->email) === $email) {
                 $user->forceFill(['email_verified_at' => now()]);
             }
             $user->save();

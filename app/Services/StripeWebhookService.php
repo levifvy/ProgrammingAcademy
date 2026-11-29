@@ -19,7 +19,7 @@ class StripeWebhookService
 
     public function processSignedPayload(string $payload, string $sigHeader): StripeWebhookEvent
     {
-        $secret = (string) config('services.stripe.webhook_secret', 'whsec_tensor_simulator_secret_2026');
+        $secret = $this->gateway->webhookSecret();
         $event = Webhook::constructEvent($payload, $sigHeader, $secret);
 
         $existing = StripeWebhookEvent::where('stripe_event_id', $event->id)->first();

@@ -16,6 +16,9 @@ class StripeGatewayService
     public const MONTHLY_PRICE_CENTS = 3500;
     public const ANNUAL_PRICE_CENTS = 35000;
 
+    /** Formerly shipped in the repository, so it must never be trusted. */
+    private const COMPROMISED_WEBHOOK_SECRET = 'whsec_tensor_simulator_secret_2026';
+
     /**
      * Known official Stripe test cards that trigger deterministic outcomes
      * (some do not pass standard Luhn checksums intentionally).
@@ -442,10 +445,30 @@ class StripeGatewayService
         }
     }
 
+    /**
+     * Falls back to a private, per-installation secret when none is configured
+     * (or the old public one still is), so webhooks can never be forged.
+     */
+    public function webhookSecret(): string
+    {
+        $secret = trim((string) config('services.stripe.webhook_secret'));
+
+        if ($secret !== '' && $secret !== self::COMPROMISED_WEBHOOK_SECRET) {
+            return $secret;
+        }
+
+        $appKey = (string) config('app.key');
+        if ($appKey === '') {
+            throw new \RuntimeException('APP_KEY is required to derive the Stripe webhook secret.');
+        }
+
+        return 'whsec_' . hash_hmac('sha256', 'stripe-webhook', $appKey);
+    }
+
     public function signWebhookPayload(string $payload, ?int $timestamp = null): string
     {
         $ts = $timestamp ?? time();
-        $secret = (string) config('services.stripe.webhook_secret', 'whsec_tensor_simulator_secret_2026');
+        $secret = $this->webhookSecret();
         $signature = hash_hmac('sha256', "{$ts}.{$payload}", $secret);
 
         return "t={$ts},v1={$signature}";

@@ -16,10 +16,7 @@ class DashboardController extends Controller
         $user = $request->user();
 
         $enrollments = Enrollment::with('course.category')
-            ->where(function ($query) use ($user) {
-                $query->where('user_id', $user->id)
-                    ->orWhere('student_email', $user->email);
-            })
+            ->ownedBy($user)
             ->latest()
             ->get();
 
@@ -29,10 +26,7 @@ class DashboardController extends Controller
             ->get();
 
         $payments = Payment::with('course')
-            ->where(function ($query) use ($user) {
-                $query->where('user_id', $user->id)
-                    ->orWhere('customer_email', $user->email);
-            })
+            ->ownedBy($user)
             ->latest()
             ->take(5)
             ->get();

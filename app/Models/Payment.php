@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -61,6 +62,17 @@ class Payment extends Model
     public function getRouteKeyName(): string
     {
         return 'uuid';
+    }
+
+    public function scopeOwnedBy(Builder $query, User $user): void
+    {
+        $query->where(function (Builder $q) use ($user): void {
+            $q->where('user_id', $user->id);
+
+            if ($user->hasConfirmedEmail()) {
+                $q->orWhere('customer_email', $user->email);
+            }
+        });
     }
 
     public function user(): BelongsTo

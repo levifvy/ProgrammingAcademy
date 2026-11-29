@@ -256,10 +256,7 @@ class PaymentController extends Controller
 
         $query = Payment::with(['course.category', 'enrollment'])->latest();
         if (! $user->isAdmin()) {
-            $query->where(function ($q) use ($user) {
-                $q->where('user_id', $user->id)
-                    ->orWhere('customer_email', $user->email);
-            });
+            $query->ownedBy($user);
         }
 
         $payments = $query->paginate(15);
@@ -288,7 +285,7 @@ class PaymentController extends Controller
     {
         $user = $request->user();
         $ownsPayment = $payment->user_id === $user->id
-            || strcasecmp($payment->customer_email, $user->email) === 0;
+            || ($user->hasConfirmedEmail() && strcasecmp($payment->customer_email, $user->email) === 0);
 
         abort_unless($user->isAdmin() || $ownsPayment, 403);
 

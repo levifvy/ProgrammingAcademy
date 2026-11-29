@@ -55,6 +55,15 @@ class User extends Authenticatable
         );
     }
 
+    /**
+     * Records matched only by email (e.g. guest purchases) may be claimed
+     * only once the user has proven they control that address.
+     */
+    public function hasConfirmedEmail(): bool
+    {
+        return $this->email_verified_at !== null;
+    }
+
     public function isAdmin(): bool
     {
         return $this->role === self::ROLE_ADMIN;

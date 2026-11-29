@@ -792,5 +792,6 @@
     "Última Modificación": "Dernière modification",
     "Últimas cuentas registradas con su rol actual.": "Derniers comptes enregistrés avec leur rôle actuel.",
     "Últimos Eventos Webhook Verificados (Admin)": "Derniers événements Webhook vérifiés (Admin)",
-    "Únete gratis y sube tus proyectos": "Rejoignez gratuitement et publiez vos projets"
+    "Únete gratis y sube tus proyectos": "Rejoignez gratuitement et publiez vos projets",
+    "Ya existe una cuenta con este correo sin verificar. Inicia sesión con tu contraseña y vincula :provider desde tu panel.": "Un compte avec cette adresse e-mail non vérifiée existe déjà. Connectez-vous avec votre mot de passe et associez :provider depuis votre tableau de bord."
 }

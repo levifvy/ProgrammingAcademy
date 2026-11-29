@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -19,6 +20,17 @@ class Enrollment extends Model
         'plan',
         'status',
     ];
+
+    public function scopeOwnedBy(Builder $query, User $user): void
+    {
+        $query->where(function (Builder $q) use ($user): void {
+            $q->where('user_id', $user->id);
+
+            if ($user->hasConfirmedEmail()) {
+                $q->orWhere('student_email', $user->email);
+            }
+        });
+    }
 
     public function user(): BelongsTo
     {
