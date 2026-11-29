@@ -31,25 +31,26 @@ services:
         value: "120"
       - key: SESSION_SECURE_COOKIE
         value: "true"
-      # También admite pgsql o sqlite ajustando DB_CONNECTION y DB_*
+      # Neon (PostgreSQL serverless). Copia los valores desde el panel de Neon.
       - key: DB_CONNECTION
-        value: mysql
+        value: pgsql
       - key: DB_HOST
-        sync: false
+        sync: false   # ep-xxxx.eu-central-1.aws.neon.tech (usa el host SIN "-pooler" para migraciones)
       - key: DB_PORT
-        value: "4000"
+        value: "5432"
       - key: DB_DATABASE
-        sync: false
+        sync: false   # neondb
       - key: DB_USERNAME
-        sync: false
+        sync: false   # neondb_owner
       - key: DB_PASSWORD
         sync: false
-      - key: MYSQL_ATTR_SSL_CA
-        value: /etc/ssl/certs/ca-certificates.crt
+      - key: DB_SSLMODE
+        value: require
       - key: WAIT_FOR_DB
         value: "true"
       - key: RUN_MIGRATIONS
         value: "true"
+      # Pon RUN_SEEDERS=false tras el primer despliegue correcto
       - key: RUN_SEEDERS
         value: "true"
       - key: STRIPE_MODE
