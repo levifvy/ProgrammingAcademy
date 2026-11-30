@@ -767,7 +767,6 @@
     "to": "bis",
     "tu@email.com": "du@email.com",
     "¡Bienvenido de nuevo a Tensor Academy!": "Willkommen zurück bei Tensor Academy!",
-    "¡Inscripción confirmada en :course! Bienvenido a Tensor Academy.": "Einschreibung für :course bestätigt! Willkommen bei Tensor Academy.",
     "¡Pago procesado con éxito mediante Stripe Simulator!": "Zahlung erfolgreich über Stripe Simulator verarbeitet!",
     "¡Verificación 3D Secure 2.0 completada y pago confirmado!": "3D Secure 2.0 Verifizierung abgeschlossen und Zahlung bestätigt!",
     "¿Aún no tienes cuenta?": "Noch kein Konto?",
@@ -793,5 +792,8 @@
     "Últimas cuentas registradas con su rol actual.": "Zuletzt registrierte Konten mit aktueller Rolle.",
     "Últimos Eventos Webhook Verificados (Admin)": "Neueste verifizierte Webhook-Ereignisse (Admin)",
     "Únete gratis y sube tus proyectos": "Kostenlos beitreten und Projekte hochladen",
-    "Ya existe una cuenta con este correo sin verificar. Inicia sesión con tu contraseña y vincula :provider desde tu panel.": "Es gibt bereits ein Konto mit dieser nicht bestätigten E-Mail-Adresse. Melde dich mit deinem Passwort an und verknüpfe :provider in deinem Dashboard."
+    "Ya existe una cuenta con este correo sin verificar. Inicia sesión con tu contraseña y vincula :provider desde tu panel.": "Es gibt bereits ein Konto mit dieser nicht bestätigten E-Mail-Adresse. Melde dich mit deinem Passwort an und verknüpfe :provider in deinem Dashboard.",
+    "Solicitud de inscripción registrada en :course. Completa el pago para activarla.": "Anmeldung für :course erfasst. Schließe die Zahlung ab, um sie zu aktivieren.",
+    "No se pudo completar la operación con Stripe. Inténtalo de nuevo más tarde.": "Der Stripe-Vorgang konnte nicht abgeschlossen werden. Bitte versuche es später erneut.",
+    "Este pago ya no está disponible. Inicia uno nuevo para continuar.": "Diese Zahlung ist nicht mehr verfügbar. Starte eine neue, um fortzufahren."
 }

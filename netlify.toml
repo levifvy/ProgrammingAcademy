@@ -6,5 +6,5 @@
   command = "npm run dev -- --watch"
 
 [build.environment]
-  NODE_VERSION = "14"
+  NODE_VERSION = "22"
 

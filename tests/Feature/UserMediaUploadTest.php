@@ -29,7 +29,7 @@ class UserMediaUploadTest extends TestCase
         $image = UserImage::create([
             'user_id' => $user->id,
             'title' => 'Sample',
-            'path' => 'user-images/' . $user->id . '/sample.png',
+            'path' => 'user-images/'.$user->id.'/sample.png',
             'original_name' => 'sample.png',
             'mime_type' => 'image/png',
             'size_bytes' => 68,

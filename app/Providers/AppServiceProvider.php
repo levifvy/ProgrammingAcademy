@@ -4,7 +4,6 @@ namespace App\Providers;
 
 use App\Services\UserViewConfigService;
 use Illuminate\Pagination\Paginator;
-use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
@@ -29,11 +28,7 @@ class AppServiceProvider extends ServiceProvider
             URL::forceScheme('https');
         }
 
-        Route::resourceVerbs([
-
-            Paginator::useTailwind()
-            
-        ]);
+        Paginator::useTailwind();
 
         View::composer(['layouts.partials.header', 'layouts.partials.footer'], function ($view): void {
             $view->with([

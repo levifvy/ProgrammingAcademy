@@ -73,6 +73,8 @@ class GameController extends Controller
             'game_date' => ['required', 'date'],
         ]);
 
+        $validated['game_winner'] = ($validated['game_winner'] ?? null) ?: 'Pending';
+
         $game->update($validated);
 
         return redirect()->route('games.index')

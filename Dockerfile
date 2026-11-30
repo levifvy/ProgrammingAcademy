@@ -1,17 +1,4 @@
-# Stage 1: Build Vite + Tailwind CSS v4 frontend assets
-FROM node:22-alpine AS frontend
-
-WORKDIR /app
-
-COPY package.json package-lock.json ./
-RUN npm ci
-
-COPY vite.config.js ./
-COPY resources ./resources
-
-RUN npm run build
-
-# Stage 2: Install PHP production dependencies with Composer
+# Stage 1: Install PHP production dependencies with Composer
 FROM php:8.6-cli AS backend
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -28,6 +15,21 @@ WORKDIR /app
 
 COPY composer.json composer.lock ./
 RUN composer install --no-dev --prefer-dist --no-interaction --optimize-autoloader --no-scripts
+
+# Stage 2: Build Vite + Tailwind CSS v4 frontend assets
+FROM node:22-alpine AS frontend
+
+WORKDIR /app
+
+COPY package.json package-lock.json ./
+RUN npm ci
+
+COPY vite.config.js ./
+COPY resources ./resources
+# Tailwind scans Laravel's pagination views (see @source in app.css)
+COPY --from=backend /app/vendor/laravel/framework/src/Illuminate/Pagination/resources/views ./vendor/laravel/framework/src/Illuminate/Pagination/resources/views
+
+RUN npm run build
 
 # Stage 3: Production runtime (PHP 8.6 FPM + Nginx + Supervisor)
 FROM php:8.6-fpm AS production

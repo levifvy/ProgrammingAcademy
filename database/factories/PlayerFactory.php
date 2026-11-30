@@ -2,15 +2,15 @@
 
 namespace Database\Factories;
 
-use Illuminate\Database\Eloquent\Factories\Factory;
 use App\Models\Player;
+use App\Models\Team;
+use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Player>
+ * @extends Factory<Player>
  */
 class PlayerFactory extends Factory
 {
-
     protected $model = Player::class;
 
     /**
@@ -28,7 +28,7 @@ class PlayerFactory extends Factory
             'position' => 'student',
             'nif' => $this->faker->unique()->randomNumber(8),
             'team_id' => function () {
-                return \App\Models\Team::factory()->create()->id;
+                return Team::factory()->create()->id;
             },
         ];
     }

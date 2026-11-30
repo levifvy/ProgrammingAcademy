@@ -33,7 +33,7 @@ class UserImage extends Model
 
     public function url(): string
     {
-        return asset('storage/' . ltrim($this->path, '/'));
+        return asset('storage/'.ltrim($this->path, '/'));
     }
 
     public function formattedSize(): string
@@ -41,9 +41,9 @@ class UserImage extends Model
         $bytes = max(0, (int) $this->size_bytes);
 
         if ($bytes >= 1048576) {
-            return number_format($bytes / 1048576, 2) . ' MB';
+            return number_format($bytes / 1048576, 2).' MB';
         }
 
-        return max(1, (int) round($bytes / 1024)) . ' KB';
+        return max(1, (int) round($bytes / 1024)).' KB';
     }
 }

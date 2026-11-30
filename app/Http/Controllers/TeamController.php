@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\Category;
 use App\Models\Team;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 class TeamController extends Controller
@@ -32,7 +31,7 @@ class TeamController extends Controller
             'description' => ['required', 'string', 'max:1000'],
         ]);
 
-        $validated['slug'] = Str::slug($validated['name']);
+        $validated['slug'] = Team::uniqueSlug($validated['name']);
         $team = Team::create($validated);
 
         return redirect()->route('teams.show', $team)
@@ -61,7 +60,7 @@ class TeamController extends Controller
             'description' => ['required', 'string', 'max:1000'],
         ]);
 
-        $validated['slug'] = Str::slug($validated['name']);
+        $validated['slug'] = Team::uniqueSlug($validated['name'], $team->id);
         $team->update($validated);
 
         return redirect()->route('teams.show', $team)

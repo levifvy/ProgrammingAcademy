@@ -33,7 +33,7 @@ Route::get('health', function () {
             'php' => PHP_VERSION,
             'database' => 'connected',
         ]);
-    } catch (\Throwable $e) {
+    } catch (Throwable $e) {
         return response()->json([
             'status' => 'error',
             'app' => config('app.name'),

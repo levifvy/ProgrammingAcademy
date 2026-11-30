@@ -22,7 +22,7 @@ class ContactUsMailable extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Tensor Academy — ' . ($this->contacto['subject'] ?? 'Nuevo mensaje de contacto'),
+            subject: 'Tensor Academy — '.($this->contacto['subject'] ?? 'Nuevo mensaje de contacto'),
         );
     }
 

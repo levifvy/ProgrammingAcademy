@@ -28,7 +28,7 @@
     <div class="rounded-3xl border border-slate-800 bg-slate-900/80 p-6 sm:p-8 shadow-2xl print:border-slate-300 print:bg-white print:text-black">
         <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4 border-b border-slate-800 pb-6 print:border-slate-300">
             <div>
-                <p class="text-xs font-mono uppercase tracking-widest text-cyan-400 print:text-slate-600">{{ __('Tensor Academy · Factura Simulada') }}</p>
+                <p class="text-xs font-mono uppercase tracking-widest text-cyan-400 print:text-slate-600">{{ $payment->isSimulated() ? __('Tensor Academy · Factura Simulada') : 'Tensor Academy' }}</p>
                 <h2 class="mt-1 text-2xl font-extrabold text-white font-mono print:text-black">{{ $payment->invoiceNumber() }}</h2>
                 <p class="mt-1 text-xs text-slate-400 print:text-slate-600">
                     {{ __('Fecha:') }} {{ ($payment->paid_at ?? $payment->created_at)->format('d/m/Y H:i') }} UTC
@@ -60,9 +60,11 @@
             <div class="space-y-1">
                 <p class="text-xs font-mono uppercase tracking-wider text-slate-400">{{ __('Método de pago') }}</p>
                 <p class="font-semibold text-white print:text-black">
-                    {{ strtoupper($payment->card_brand ?? 'VISA') }} •••• {{ $payment->card_last4 ?? '4242' }}
+                    {{ $payment->card_last4 ? strtoupper($payment->card_brand ?? '').' •••• '.$payment->card_last4 : 'Stripe' }}
                 </p>
-                <p class="text-xs text-slate-400">{{ __('Modo:') }} {{ $payment->stripe_mode }} ({{ $payment->stripe_response_snapshot['confirm_transport'] ?? 'stripe-mock' }})</p>
+                @if ($payment->isSimulated())
+                    <p class="text-xs text-slate-400">{{ __('Modo:') }} {{ $payment->stripe_mode }} ({{ $payment->stripe_response_snapshot['confirm_transport'] ?? 'stripe-mock' }})</p>
+                @endif
             </div>
         </div>
 
@@ -100,17 +102,12 @@
         @endif
 
         @auth
-            @php
-                $canRefund = auth()->user()->isAdmin()
-                    || $payment->user_id === auth()->id()
-                    || strcasecmp($payment->customer_email, auth()->user()->email) === 0;
-            @endphp
-            @if ($canRefund && $payment->isRefundable())
+            @if ($payment->canBeRefundedBy(auth()->user()) && $payment->isRefundable())
                 <div class="mt-6 flex justify-end print:hidden">
-                    <form action="{{ route('payments.refund', $payment) }}" method="POST" onsubmit="return confirm(@js(__('¿Emitir reembolso completo en Stripe Simulator?')))">
+                    <form action="{{ route('payments.refund', $payment) }}" method="POST" onsubmit="return confirm(@js($payment->isSimulated() ? __('¿Emitir reembolso completo en Stripe Simulator?') : __('¿Emitir reembolso para :invoice?', ['invoice' => $payment->invoiceNumber()])))">
                         @csrf
                         <button type="submit" class="rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-2 text-xs font-semibold text-amber-300 hover:bg-amber-500/20 transition">
-                            {{ __('Emitir reembolso simulado') }}
+                            {{ $payment->isSimulated() ? __('Emitir reembolso simulado') : __('Reembolsar') }}
                         </button>
                     </form>
                 </div>
@@ -119,6 +116,7 @@
     </div>
 
     {{-- Technical Stripe Inspector --}}
+    @if ($payment->isSimulated())
     <div x-data="{ open: true }" class="rounded-2xl border border-slate-800 bg-slate-900/60 p-6 print:hidden">
         <button type="button" @click="open = !open" class="w-full flex items-center justify-between text-left">
             <div>
@@ -164,5 +162,6 @@
             </div>
         </div>
     </div>
+    @endif
 </div>
 @endsection

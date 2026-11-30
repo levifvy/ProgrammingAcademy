@@ -2,15 +2,15 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasUniqueSlug;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Support\Str;
 
 class Course extends Model
 {
-    use HasFactory;
+    use HasFactory, HasUniqueSlug;
 
     protected $fillable = [
         'name',
@@ -49,7 +49,7 @@ class Course extends Model
     {
         static::creating(function (Course $course): void {
             if (empty($course->slug)) {
-                $course->slug = Str::slug($course->name);
+                $course->slug = static::uniqueSlug($course->name);
             }
         });
     }
@@ -85,7 +85,7 @@ class Course extends Model
                 return asset($this->image);
             }
 
-            return asset('storage/' . ltrim($this->image, '/'));
+            return asset('storage/'.ltrim($this->image, '/'));
         }
 
         $categorySlug = $this->category?->slug;

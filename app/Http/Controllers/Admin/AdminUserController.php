@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View;
@@ -20,8 +19,8 @@ class AdminUserController extends Controller
         if ($request->filled('search')) {
             $search = $request->string('search')->trim()->toString();
             $query->where(function ($q) use ($search) {
-                $q->where('name', 'like', "%{$search}%")
-                    ->orWhere('email', 'like', "%{$search}%");
+                $q->whereLike('name', "%{$search}%")
+                    ->orWhereLike('email', "%{$search}%");
             });
         }
 
@@ -42,6 +41,8 @@ class AdminUserController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
+        $this->lowercaseEmail($request);
+
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:120'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
@@ -51,7 +52,7 @@ class AdminUserController extends Controller
 
         $user = User::create([
             'name' => $validated['name'],
-            'email' => Str::lower($validated['email']),
+            'email' => $validated['email'],
             'password' => $validated['password'],
             'role' => $validated['role'],
         ]);

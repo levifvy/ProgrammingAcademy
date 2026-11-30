@@ -130,9 +130,11 @@ class ExampleTest extends TestCase
             'course_id' => $course->id,
             'student_email' => 'ana@tensoracademy.ai',
             'plan' => 'annual',
+            'status' => 'pending',
         ]);
 
-        $this->assertSame($initialCount + 1, $course->fresh()->students_count);
+        // Without a payment it is only a request: it must not count as a student
+        $this->assertSame($initialCount, $course->fresh()->students_count);
     }
 
     public function test_contact_message_is_persisted_in_database(): void

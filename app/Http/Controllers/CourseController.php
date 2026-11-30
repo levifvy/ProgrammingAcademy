@@ -9,7 +9,6 @@ use App\Models\Enrollment;
 use App\Services\CourseAccessService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 
 class CourseController extends Controller
 {
@@ -20,9 +19,9 @@ class CourseController extends Controller
         if ($request->filled('search')) {
             $search = $request->string('search')->trim()->toString();
             $query->where(function ($q) use ($search) {
-                $q->where('name', 'like', "%{$search}%")
-                    ->orWhere('description', 'like', "%{$search}%")
-                    ->orWhere('tech_stack', 'like', "%{$search}%");
+                $q->whereLike('name', "%{$search}%")
+                    ->orWhereLike('description', "%{$search}%")
+                    ->orWhereLike('tech_stack', "%{$search}%");
             });
         }
 
@@ -54,7 +53,7 @@ class CourseController extends Controller
     {
         $data = $request->validated();
         unset($data['image_file']);
-        $data['slug'] = Str::slug($data['name']);
+        $data['slug'] = Course::uniqueSlug($data['name']);
         $data['is_featured'] = $request->boolean('is_featured');
 
         if ($request->hasFile('image_file')) {
@@ -109,7 +108,7 @@ class CourseController extends Controller
     {
         $data = $request->validated();
         unset($data['image_file']);
-        $data['slug'] = Str::slug($data['name']);
+        $data['slug'] = Course::uniqueSlug($data['name'], $course->id);
         $data['is_featured'] = $request->boolean('is_featured');
 
         if ($request->hasFile('image_file')) {
@@ -145,18 +144,18 @@ class CourseController extends Controller
             'plan' => ['required', 'in:monthly,annual,single'],
         ]);
 
-        Enrollment::create([
+        // Only a confirmed payment activates an enrollment and counts as a student
+        Enrollment::firstOrCreate([
             'user_id' => $request->user()?->id,
             'course_id' => $course->id,
-            'student_name' => $validated['student_name'],
             'student_email' => $validated['student_email'],
             'plan' => $validated['plan'],
-            'status' => 'active',
+            'status' => 'pending',
+        ], [
+            'student_name' => $validated['student_name'],
         ]);
 
-        $course->increment('students_count');
-
         return redirect()->route('courses.show', $course)
-            ->with('success', __('¡Inscripción confirmada en :course! Bienvenido a Tensor Academy.', ['course' => $course->name]));
+            ->with('success', __('Solicitud de inscripción registrada en :course. Completa el pago para activarla.', ['course' => $course->name]));
     }
 }

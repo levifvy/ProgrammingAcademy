@@ -27,7 +27,7 @@ class Enrollment extends Model
             $q->where('user_id', $user->id);
 
             if ($user->hasConfirmedEmail()) {
-                $q->orWhere('student_email', $user->email);
+                $q->orWhereRaw('LOWER(student_email) = ?', [mb_strtolower($user->email)]);
             }
         });
     }

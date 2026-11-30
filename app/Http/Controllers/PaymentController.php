@@ -11,6 +11,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
+use Stripe\Exception\ApiErrorException;
 
 class PaymentController extends Controller
 {
@@ -43,16 +44,7 @@ class PaymentController extends Controller
             'stripe_mode' => $this->gateway->mode(),
         ]);
 
-        $init = $this->gateway->initializeCheckout($payment);
-
-        $payment->update([
-            'stripe_customer_id' => $init['stripe_customer_id'],
-            'stripe_checkout_session_id' => $init['stripe_checkout_session_id'],
-            'stripe_payment_intent_id' => $init['stripe_payment_intent_id'],
-            'stripe_response_snapshot' => $init['snapshot'],
-        ]);
-
-        return redirect()->route('checkout.show', $payment);
+        return $this->beginCheckout($payment);
     }
 
     public function startPlanCheckout(Request $request, string $plan): RedirectResponse
@@ -76,7 +68,19 @@ class PaymentController extends Controller
             'stripe_mode' => $this->gateway->mode(),
         ]);
 
-        $init = $this->gateway->initializeCheckout($payment);
+        return $this->beginCheckout($payment);
+    }
+
+    private function beginCheckout(Payment $payment): RedirectResponse
+    {
+        try {
+            $init = $this->gateway->initializeCheckout($payment);
+        } catch (ApiErrorException|\RuntimeException $e) {
+            report($e);
+            $payment->update(['status' => 'failed', 'failure_code' => 'checkout_unavailable']);
+
+            return $this->redirectToOrigin($payment)->withErrors(['payment' => $this->stripeUnavailableMessage()]);
+        }
 
         $payment->update([
             'stripe_customer_id' => $init['stripe_customer_id'],
@@ -88,10 +92,65 @@ class PaymentController extends Controller
         return redirect()->route('checkout.show', $payment);
     }
 
-    public function show(Payment $payment): View|RedirectResponse
+    private function redirectToOrigin(Payment $payment): RedirectResponse
+    {
+        return $payment->course
+            ? redirect()->route('courses.show', $payment->course)
+            : redirect()->route('plans');
+    }
+
+    private function stripeUnavailableMessage(): string
+    {
+        return __('No se pudo completar la operación con Stripe. Inténtalo de nuevo más tarde.');
+    }
+
+    /**
+     * Returns where to send the customer when this payment can't (or needn't) be paid here.
+     */
+    private function redirectIfNotPayable(Payment $payment): ?RedirectResponse
     {
         if (in_array($payment->status, ['succeeded', 'refunded'], true)) {
             return redirect()->route('payments.receipt', $payment);
+        }
+
+        if ($payment->status === 'canceled' || $payment->stripe_mode !== $this->gateway->mode()) {
+            return $this->redirectUnavailable($payment);
+        }
+
+        return $this->gateway->isSimulator() ? null : $this->redirectToHostedCheckout($payment);
+    }
+
+    private function redirectToHostedCheckout(Payment $payment): RedirectResponse
+    {
+        if (blank($payment->stripe_checkout_session_id)) {
+            return $this->redirectUnavailable($payment);
+        }
+
+        try {
+            $session = $this->gateway->retrieveCheckoutSession($payment);
+        } catch (ApiErrorException $e) {
+            report($e);
+
+            return $this->redirectToOrigin($payment)->withErrors(['payment' => $this->stripeUnavailableMessage()]);
+        }
+
+        return match (true) {
+            $session->status === 'complete' => redirect()->route('payments.receipt', $payment),
+            $session->status === 'open' && filled($session->url) => redirect()->away($session->url),
+            default => $this->redirectUnavailable($payment),
+        };
+    }
+
+    private function redirectUnavailable(Payment $payment): RedirectResponse
+    {
+        return $this->redirectToOrigin($payment)
+            ->withErrors(['payment' => __('Este pago ya no está disponible. Inicia uno nuevo para continuar.')]);
+    }
+
+    public function show(Payment $payment): View|RedirectResponse
+    {
+        if ($redirect = $this->redirectIfNotPayable($payment)) {
+            return $redirect;
         }
 
         $payment->load('course.category');
@@ -105,8 +164,8 @@ class PaymentController extends Controller
 
     public function confirm(Request $request, Payment $payment): RedirectResponse
     {
-        if (in_array($payment->status, ['succeeded', 'refunded'], true)) {
-            return redirect()->route('payments.receipt', $payment);
+        if ($redirect = $this->redirectIfNotPayable($payment)) {
+            return $redirect;
         }
 
         $validated = $request->validate([
@@ -174,8 +233,8 @@ class PaymentController extends Controller
 
     public function completeThreeDs(Request $request, Payment $payment): RedirectResponse
     {
-        if (in_array($payment->status, ['succeeded', 'refunded'], true)) {
-            return redirect()->route('payments.receipt', $payment);
+        if ($redirect = $this->redirectIfNotPayable($payment)) {
+            return $redirect;
         }
 
         if ($payment->status !== 'requires_action') {
@@ -229,7 +288,7 @@ class PaymentController extends Controller
             $payment->update(['status' => 'canceled']);
         }
 
-        if ($payment->course_id) {
+        if ($payment->course) {
             return redirect()
                 ->route('courses.show', $payment->course)
                 ->with('success', __('Has cancelado el proceso de pago en Stripe Simulator.'));
@@ -259,9 +318,10 @@ class PaymentController extends Controller
             $query->ownedBy($user);
         }
 
+        // Before paginate(), which limits the query to the current page
+        $allMatching = (clone $query)->toBase()->get(['status', 'amount_cents']);
         $payments = $query->paginate(15);
 
-        $allMatching = (clone $query)->get(['status', 'amount_cents']);
         $kpis = [
             'total_count' => $allMatching->count(),
             'paid_count' => $allMatching->where('status', 'succeeded')->count(),
@@ -283,17 +343,19 @@ class PaymentController extends Controller
 
     public function refund(Request $request, Payment $payment): RedirectResponse
     {
-        $user = $request->user();
-        $ownsPayment = $payment->user_id === $user->id
-            || ($user->hasConfirmedEmail() && strcasecmp($payment->customer_email, $user->email) === 0);
-
-        abort_unless($user->isAdmin() || $ownsPayment, 403);
+        abort_unless($payment->canBeRefundedBy($request->user()), 403);
 
         if (! $payment->isRefundable()) {
-            return back()->with('payment_error', __('Este pago no está disponible para reembolso.'));
+            return back()->withErrors(['payment' => __('Este pago no está disponible para reembolso.')]);
         }
 
-        $refund = $this->gateway->refundPayment($payment);
+        try {
+            $refund = $this->gateway->refundPayment($payment);
+        } catch (ApiErrorException|\RuntimeException $e) {
+            report($e);
+
+            return back()->withErrors(['payment' => $this->stripeUnavailableMessage()]);
+        }
 
         $this->webhooks->dispatchSimulatedEvent('charge.refunded', $payment, [
             'refund_id' => $refund['refund_id'],

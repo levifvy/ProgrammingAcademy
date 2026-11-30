@@ -2,17 +2,18 @@
 
 namespace Database\Factories;
 
-use Illuminate\Database\Eloquent\Factories\Factory;
+use App\Models\Category;
 use App\Models\Game;
 use App\Models\Team;
-use App\Models\Category;
+use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Game>
+ * @extends Factory<Game>
  */
 class GameFactory extends Factory
 {
     protected $model = Game::class;
+
     /**
      * Define the model's default state.
      *
@@ -22,7 +23,7 @@ class GameFactory extends Factory
     {
         $category = Category::inRandomOrder()->first();
 
-        if (!$category) {
+        if (! $category) {
             $category = Category::factory()->create();
         }
 

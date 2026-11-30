@@ -2,15 +2,15 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasUniqueSlug;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Support\Str;
 
 class Team extends Model
 {
-    use HasFactory;
+    use HasFactory, HasUniqueSlug;
 
     protected $fillable = [
         'name',
@@ -35,7 +35,7 @@ class Team extends Model
     {
         static::creating(function (Team $team): void {
             if (empty($team->slug)) {
-                $team->slug = Str::slug($team->name);
+                $team->slug = static::uniqueSlug($team->name);
             }
         });
     }

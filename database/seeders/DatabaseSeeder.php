@@ -498,7 +498,7 @@ class DatabaseSeeder extends Seeder
                 default => 'Sólida base en Python, cálculo/álgebra lineal y entrenamiento de modelos en GPU.',
             };
 
-            $courseItem['summary'] = $courseItem['description'] . " Programa de {$courseItem['duration_weeks']} semanas ({$courseItem['hours']}h prácticas) dirigido por {$courseItem['instructor']} con stack {$courseItem['tech_stack']}.";
+            $courseItem['summary'] = $courseItem['description']." Programa de {$courseItem['duration_weeks']} semanas ({$courseItem['hours']}h prácticas) dirigido por {$courseItem['instructor']} con stack {$courseItem['tech_stack']}.";
             $courseItem['prerequisites'] = $levelPrereq;
             $courseItem['learning_outcomes'] = implode("\n", [
                 "Dominar los fundamentos teóricos y matemáticos de {$courseItem['name']}.",

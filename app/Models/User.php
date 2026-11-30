@@ -15,7 +15,9 @@ class User extends Authenticatable
     use HasApiTokens, HasFactory, Notifiable;
 
     public const ROLE_ADMIN = 'admin';
+
     public const ROLE_STUDENT = 'student';
+
     public const ROLES = [self::ROLE_STUDENT, self::ROLE_ADMIN];
 
     protected $fillable = [
@@ -50,7 +52,7 @@ class User extends Authenticatable
     protected function name(): Attribute
     {
         return new Attribute(
-            get: fn (?string $value) => $value ? ucwords($value) : '',
+            get: fn (?string $value) => $value ? mb_convert_case($value, MB_CASE_TITLE, 'UTF-8') : '',
             set: fn (?string $value) => $value ? mb_strtolower(trim($value)) : ''
         );
     }
@@ -104,7 +106,7 @@ class User extends Authenticatable
             return $this->avatar;
         }
 
-        return asset('storage/' . ltrim($this->avatar, '/'));
+        return asset('storage/'.ltrim($this->avatar, '/'));
     }
 
     public function hasLocalAvatar(): bool

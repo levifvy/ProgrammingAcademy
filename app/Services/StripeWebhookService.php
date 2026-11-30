@@ -31,6 +31,9 @@ class StripeWebhookService
             $object = $event->data->object->toArray();
             $payment = $this->resolvePayment($object);
 
+            // Stripe may deliver several success events at once: enroll only once
+            $payment = $payment ? Payment::whereKey($payment->id)->lockForUpdate()->first() : null;
+
             if ($payment) {
                 $this->applyEventToPayment($event, $payment, $object);
             }
@@ -49,7 +52,7 @@ class StripeWebhookService
     public function dispatchSimulatedEvent(string $type, Payment $payment, array $objectOverrides = []): StripeWebhookEvent
     {
         $object = array_merge([
-            'id' => $payment->stripe_payment_intent_id ?: 'pi_sim_' . Str::random(16),
+            'id' => $payment->stripe_payment_intent_id ?: 'pi_sim_'.Str::random(16),
             'object' => $type === 'charge.refunded' ? 'charge' : 'payment_intent',
             'amount' => $payment->amount_cents,
             'currency' => $payment->currency,
@@ -62,7 +65,7 @@ class StripeWebhookService
         ], $objectOverrides);
 
         $eventPayload = json_encode([
-            'id' => 'evt_sim_' . Str::random(20),
+            'id' => 'evt_sim_'.Str::random(20),
             'object' => 'event',
             'api_version' => '2025-01-27.acacia',
             'created' => time(),
@@ -104,8 +107,11 @@ class StripeWebhookService
     private function applyEventToPayment(Event $event, Payment $payment, array $object): void
     {
         match ($event->type) {
-            'payment_intent.succeeded', 'checkout.session.completed' => $this->markPaymentSucceeded($payment, $object),
-            'payment_intent.payment_failed' => $this->markPaymentFailed($payment, $object),
+            'payment_intent.succeeded',
+            'checkout.session.completed',
+            'checkout.session.async_payment_succeeded' => $this->markPaymentSucceeded($payment, $object),
+            'payment_intent.payment_failed',
+            'checkout.session.async_payment_failed' => $this->markPaymentFailed($payment, $object),
             'charge.refunded' => $this->markPaymentRefunded($payment, $object),
             default => null,
         };
@@ -113,13 +119,24 @@ class StripeWebhookService
 
     private function markPaymentSucceeded(Payment $payment, array $object): void
     {
+        // Late or out-of-order events must not reactivate a refund, and delayed
+        // payment methods complete the session before the money arrives
+        if ($payment->status === 'refunded' || ($object['payment_status'] ?? null) === 'unpaid') {
+            return;
+        }
+
         $alreadyPaid = $payment->status === 'succeeded';
+        $simulated = $payment->isSimulated();
+
+        if (! $simulated) {
+            $this->fillFromStripe($payment, $object);
+        }
 
         $payment->fill([
             'status' => 'succeeded',
-            'stripe_charge_id' => $object['latest_charge'] ?? $payment->stripe_charge_id ?? 'ch_sim_' . Str::random(16),
-            'card_brand' => $object['card_brand'] ?? $payment->card_brand ?? 'visa',
-            'card_last4' => $object['card_last4'] ?? $payment->card_last4 ?? '4242',
+            'stripe_charge_id' => $object['latest_charge'] ?? $payment->stripe_charge_id ?? ($simulated ? 'ch_sim_'.Str::random(16) : null),
+            'card_brand' => $object['card_brand'] ?? $payment->card_brand ?? ($simulated ? 'visa' : null),
+            'card_last4' => $object['card_last4'] ?? $payment->card_last4 ?? ($simulated ? '4242' : null),
             'failure_code' => null,
             'failure_message' => null,
             'paid_at' => $payment->paid_at ?? now(),
@@ -130,12 +147,15 @@ class StripeWebhookService
         }
 
         if ($payment->course_id && ! $payment->enrollment_id && ! $alreadyPaid) {
-            $enrollment = Enrollment::create([
+            // Activates a previous enrollment request instead of duplicating it
+            $enrollment = Enrollment::updateOrCreate([
                 'user_id' => $payment->user_id,
                 'course_id' => $payment->course_id,
-                'student_name' => $payment->customer_name,
                 'student_email' => $payment->customer_email,
                 'plan' => $payment->plan,
+                'status' => 'pending',
+            ], [
+                'student_name' => $payment->customer_name,
                 'status' => 'active',
             ]);
 
@@ -145,6 +165,24 @@ class StripeWebhookService
         }
 
         $payment->save();
+    }
+
+    /**
+     * The intent is created by Stripe during hosted checkout, and guests
+     * may only give their name and email on that page.
+     */
+    private function fillFromStripe(Payment $payment, array $object): void
+    {
+        if (($object['object'] ?? null) === 'payment_intent') {
+            $payment->stripe_payment_intent_id = $object['id'];
+        } elseif (is_string($object['payment_intent'] ?? null)) {
+            $payment->stripe_payment_intent_id = $object['payment_intent'];
+        }
+
+        if (blank($payment->customer_email) && filled($object['customer_details']['email'] ?? null)) {
+            $payment->customer_email = $object['customer_details']['email'];
+            $payment->customer_name = Str::limit($object['customer_details']['name'] ?? $payment->customer_name, 120, '');
+        }
     }
 
     private function markPaymentFailed(Payment $payment, array $object): void
@@ -166,7 +204,12 @@ class StripeWebhookService
 
     private function markPaymentRefunded(Payment $payment, array $object): void
     {
-        $refundId = $object['refund_id'] ?? $payment->stripe_refund_id ?? 're_sim_' . Str::random(16);
+        // charge.refunded is also sent for partial refunds, which keep access
+        if (($object['refunded'] ?? true) === false) {
+            return;
+        }
+
+        $refundId = $object['refund_id'] ?? $payment->stripe_refund_id ?? ($payment->isSimulated() ? 're_sim_'.Str::random(16) : null);
 
         $payment->update([
             'status' => 'refunded',

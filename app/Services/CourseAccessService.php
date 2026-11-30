@@ -14,9 +14,7 @@ class CourseAccessService
             return false;
         }
 
-        return $this->userSucceededPaymentsQuery($user)
-            ->whereIn('plan', ['monthly', 'annual'])
-            ->exists();
+        return $this->activePlanPaymentsQuery($user)->exists();
     }
 
     public function hasSingleCoursePayment(?User $user, Course $course): bool
@@ -26,6 +24,7 @@ class CourseAccessService
         }
 
         return $this->userSucceededPaymentsQuery($user)
+            ->where('plan', 'single')
             ->where('course_id', $course->id)
             ->exists();
     }
@@ -53,8 +52,7 @@ class CourseAccessService
             return __('Acceso Administrador');
         }
 
-        $globalPayment = $this->userSucceededPaymentsQuery($user)
-            ->whereIn('plan', ['monthly', 'annual'])
+        $globalPayment = $this->activePlanPaymentsQuery($user)
             ->latest('paid_at')
             ->latest()
             ->first();
@@ -89,6 +87,7 @@ class CourseAccessService
         }
 
         return $this->userSucceededPaymentsQuery($user)
+            ->where('plan', 'single')
             ->whereNotNull('course_id')
             ->pluck('course_id')
             ->map(fn ($id) => (int) $id)
@@ -97,10 +96,28 @@ class CourseAccessService
             ->all();
     }
 
+    /**
+     * Plans are one-off payments covering one month or one year. A plan bought
+     * from a course page also has a course_id, but still expires like any other.
+     */
+    private function activePlanPaymentsQuery(User $user)
+    {
+        return $this->userSucceededPaymentsQuery($user)
+            ->where(function ($query): void {
+                $query->where(fn ($q) => $q->where('plan', 'monthly')->where('paid_at', '>', now()->subMonthNoOverflow()))
+                    ->orWhere(fn ($q) => $q->where('plan', 'annual')->where('paid_at', '>', now()->subYearNoOverflow()));
+            });
+    }
+
     private function userSucceededPaymentsQuery(User $user)
     {
         return Payment::query()
             ->where('status', 'succeeded')
+            // Simulated purchases must not unlock content once Stripe is real
+            ->when(
+                config('services.stripe.mode') !== 'simulator',
+                fn ($query) => $query->where('stripe_mode', config('services.stripe.mode'))
+            )
             ->ownedBy($user);
     }
 }

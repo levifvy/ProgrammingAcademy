@@ -6,6 +6,7 @@ use App\Models\Course;
 use App\Models\Payment;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
+use Stripe\Checkout\Session;
 use Stripe\Exception\ApiErrorException;
 use Stripe\HttpClient\CurlClient;
 use Stripe\Stripe;
@@ -14,6 +15,7 @@ use Stripe\StripeClient;
 class StripeGatewayService
 {
     public const MONTHLY_PRICE_CENTS = 3500;
+
     public const ANNUAL_PRICE_CENTS = 35000;
 
     /** Formerly shipped in the repository, so it must never be trusted. */
@@ -144,6 +146,11 @@ class StripeGatewayService
         return (string) config('services.stripe.mode', 'simulator');
     }
 
+    public function isSimulator(): bool
+    {
+        return $this->mode() === 'simulator';
+    }
+
     public function apiBase(): string
     {
         return rtrim((string) config('services.stripe.api_base', 'http://127.0.0.1:12111'), '/');
@@ -200,8 +207,67 @@ class StripeGatewayService
         }
     }
 
+    /**
+     * Real payments happen on Stripe's hosted page, so card data never reaches this app.
+     * Access is only granted by the signed webhook.
+     */
+    private function initializeHostedCheckout(Payment $payment): array
+    {
+        if (! $this->hasConfiguredWebhookSecret()) {
+            throw new \RuntimeException('STRIPE_WEBHOOK_SECRET is required to take real payments.');
+        }
+
+        $metadata = [
+            'payment_uuid' => $payment->uuid,
+            'plan' => $payment->plan,
+        ];
+
+        $payload = [
+            'mode' => 'payment',
+            'line_items' => [[
+                'price_data' => [
+                    'currency' => $payment->currency,
+                    'product_data' => ['name' => $payment->item_name],
+                    'unit_amount' => $payment->amount_cents,
+                ],
+                'quantity' => 1,
+            ]],
+            'success_url' => route('payments.receipt', $payment),
+            'cancel_url' => $payment->course ? route('courses.show', $payment->course) : route('plans'),
+            'metadata' => $metadata,
+            // Copied by Stripe to the intent and charge, so their events can be matched too
+            'payment_intent_data' => ['metadata' => $metadata],
+        ];
+        if (filled($payment->customer_email)) {
+            $payload['customer_email'] = $payment->customer_email;
+        }
+
+        $session = $this->makeClient()->checkout->sessions->create($payload);
+
+        return [
+            'transport' => 'stripe-api',
+            'stripe_customer_id' => null,
+            'stripe_checkout_session_id' => $session->id,
+            'stripe_payment_intent_id' => null,
+            'snapshot' => [
+                'transport' => 'stripe-api',
+                'checkout_session_id' => $session->id,
+                'initialized_at' => now()->toIso8601String(),
+            ],
+        ];
+    }
+
+    public function retrieveCheckoutSession(Payment $payment): Session
+    {
+        return $this->makeClient()->checkout->sessions->retrieve((string) $payment->stripe_checkout_session_id);
+    }
+
     public function initializeCheckout(Payment $payment): array
     {
+        if (! $this->isSimulator()) {
+            return $this->initializeHostedCheckout($payment);
+        }
+
         $client = $this->makeClient();
 
         try {
@@ -270,14 +336,10 @@ class StripeGatewayService
                 ],
             ];
         } catch (ApiErrorException $e) {
-            if ($this->mode() !== 'simulator') {
-                throw $e;
-            }
-
             $token = substr(str_replace('-', '', $payment->uuid), 0, 18);
-            $customerId = 'cus_sim_' . $token;
-            $sessionId = 'cs_test_sim_' . $token;
-            $intentId = 'pi_sim_' . $token;
+            $customerId = 'cus_sim_'.$token;
+            $sessionId = 'cs_test_sim_'.$token;
+            $intentId = 'pi_sim_'.$token;
 
             return [
                 'transport' => 'local-simulator-fallback',
@@ -306,6 +368,10 @@ class StripeGatewayService
         string $cvc,
         bool $threeDsCompleted = false
     ): array {
+        if (! $this->isSimulator() || ! $payment->isSimulated()) {
+            throw new \LogicException('Card data can only be handled by the simulator.');
+        }
+
         $digits = preg_replace('/\D+/', '', $cardNumber) ?? '';
         $brand = $this->detectBrand($digits);
         $last4 = substr($digits, -4) ?: '0000';
@@ -347,7 +413,7 @@ class StripeGatewayService
             }
         }
 
-        $intentId = $payment->stripe_payment_intent_id ?: 'pi_sim_' . Str::random(16);
+        $intentId = $payment->stripe_payment_intent_id ?: 'pi_sim_'.Str::random(16);
         $client = $this->makeClient();
 
         try {
@@ -357,7 +423,7 @@ class StripeGatewayService
 
             $chargeId = is_string($confirmed->latest_charge ?? null)
                 ? $confirmed->latest_charge
-                : 'ch_sim_' . Str::random(16);
+                : 'ch_sim_'.Str::random(16);
 
             return [
                 'status' => 'succeeded',
@@ -376,11 +442,7 @@ class StripeGatewayService
                 ]),
             ];
         } catch (ApiErrorException $e) {
-            if ($this->mode() !== 'simulator') {
-                throw $e;
-            }
-
-            $chargeId = 'ch_sim_' . Str::random(16);
+            $chargeId = 'ch_sim_'.Str::random(16);
 
             return [
                 'status' => 'succeeded',
@@ -403,7 +465,16 @@ class StripeGatewayService
 
     public function refundPayment(Payment $payment, string $reason = 'requested_by_customer'): array
     {
-        $intentId = $payment->stripe_payment_intent_id ?: 'pi_sim_' . Str::random(16);
+        if ($payment->stripe_mode !== $this->mode()) {
+            throw new \RuntimeException("Payment {$payment->id} was made in {$payment->stripe_mode} mode.");
+        }
+
+        if (! $this->isSimulator() && blank($payment->stripe_payment_intent_id)) {
+            throw new \RuntimeException("Payment {$payment->id} has no PaymentIntent to refund.");
+        }
+
+        $transport = $this->isSimulator() ? 'stripe-mock' : 'stripe-api';
+        $intentId = $payment->stripe_payment_intent_id ?: 'pi_sim_'.Str::random(16);
         $client = $this->makeClient();
 
         try {
@@ -413,12 +484,16 @@ class StripeGatewayService
                 'reason' => $reason,
             ]);
 
+            if (! $this->isSimulator() && in_array($refund->status, ['failed', 'canceled'], true)) {
+                throw new \RuntimeException("Stripe refund {$refund->id} ended as {$refund->status}.");
+            }
+
             return [
                 'refund_id' => $refund->id,
                 'status' => $refund->status ?? 'succeeded',
-                'transport' => 'stripe-mock',
+                'transport' => $transport,
                 'snapshot' => array_merge($payment->stripe_response_snapshot ?? [], [
-                    'refund_transport' => 'stripe-mock',
+                    'refund_transport' => $transport,
                     'refund_id' => $refund->id,
                     'refund_status' => $refund->status ?? 'succeeded',
                     'refunded_at' => now()->toIso8601String(),
@@ -429,7 +504,7 @@ class StripeGatewayService
                 throw $e;
             }
 
-            $refundId = 're_sim_' . Str::random(16);
+            $refundId = 're_sim_'.Str::random(16);
 
             return [
                 'refund_id' => $refundId,
@@ -451,10 +526,8 @@ class StripeGatewayService
      */
     public function webhookSecret(): string
     {
-        $secret = trim((string) config('services.stripe.webhook_secret'));
-
-        if ($secret !== '' && $secret !== self::COMPROMISED_WEBHOOK_SECRET) {
-            return $secret;
+        if ($this->hasConfiguredWebhookSecret()) {
+            return trim((string) config('services.stripe.webhook_secret'));
         }
 
         $appKey = (string) config('app.key');
@@ -462,7 +535,14 @@ class StripeGatewayService
             throw new \RuntimeException('APP_KEY is required to derive the Stripe webhook secret.');
         }
 
-        return 'whsec_' . hash_hmac('sha256', 'stripe-webhook', $appKey);
+        return 'whsec_'.hash_hmac('sha256', 'stripe-webhook', $appKey);
+    }
+
+    private function hasConfiguredWebhookSecret(): bool
+    {
+        $secret = trim((string) config('services.stripe.webhook_secret'));
+
+        return $secret !== '' && $secret !== self::COMPROMISED_WEBHOOK_SECRET;
     }
 
     public function signWebhookPayload(string $payload, ?int $timestamp = null): string

@@ -51,7 +51,15 @@ En `/plans` o en cualquier curso puedes simular un pago al instante con la tarje
 | **Sin fondos** | `4000 0000 0000 9995` | `09/2029` · `995` | Fondos insuficientes (`insufficient_funds`) |
 | **Caducada** | `4000 0000 0000 0069` | `07/2029` · `069` | Tarjeta caducada (`expired_card`) |
 
-Para conectar Stripe real en lugar del simulador, cambia `STRIPE_MODE` a `test` o `live` y añade tus claves `STRIPE_KEY`, `STRIPE_SECRET` y `STRIPE_WEBHOOK_SECRET`.
+Los planes son pagos únicos, sin renovación automática: el mensual da acceso durante un mes y el anual durante un año.
+
+Para conectar Stripe real en lugar del simulador:
+
+1. Cambia `STRIPE_MODE` a `test` o `live` y añade `STRIPE_KEY` y `STRIPE_SECRET` del mismo modo. El pago se hace en la página de Stripe, así que los datos de la tarjeta nunca pasan por la aplicación.
+2. Crea en Stripe un webhook a `https://tu-dominio/webhooks/stripe` con estos eventos: `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `payment_intent.succeeded`, `payment_intent.payment_failed` y `charge.refunded`.
+3. Copia su clave `whsec_...` en `STRIPE_WEBHOOK_SECRET`. Es obligatoria: el acceso solo se activa con el webhook.
+
+Prueba primero con `STRIPE_MODE=test`. Las compras simuladas no dan acceso en los modos `test` y `live`.
 
 </details>
 
@@ -79,8 +87,9 @@ Incluye la aplicación, MySQL 8.4 y `stripe-mock` preconfigurados en [`docker-co
 1. Copia la plantilla de entorno y genera la clave de la aplicación:
    ```bash
    cp .env.docker.example .env
-   php artisan key:generate
+   echo "base64:$(openssl rand -base64 32)"
    ```
+   Copia el valor que aparece en `APP_KEY=` dentro de `.env`.
 2. Levanta los contenedores:
    ```bash
    docker compose up -d --build
@@ -93,7 +102,8 @@ Requiere **PHP >= 8.3**, **Composer 2**, **Node.js 22+** y una base de datos (**
 
 ```bash
 cp .env.docker.example .env
-# Ajusta en .env: APP_ENV=local, APP_DEBUG=true, APP_URL=http://127.0.0.1:8000 y tu BD
+# Ajusta en .env: APP_ENV=local, APP_DEBUG=true, APP_URL=http://127.0.0.1:8000,
+# SESSION_SECURE_COOKIE=false y tu BD
 
 composer install && php artisan key:generate
 npm install && npm run build

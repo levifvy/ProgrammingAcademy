@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 class CategoryController extends Controller
@@ -29,7 +28,7 @@ class CategoryController extends Controller
             'color' => ['nullable', 'string', 'max:30'],
         ]);
 
-        $validated['slug'] = Str::slug($validated['name']);
+        $validated['slug'] = Category::uniqueSlug($validated['name']);
         $validated['color'] = ($validated['color'] ?? null) ?: 'indigo';
 
         Category::create($validated);
@@ -58,7 +57,7 @@ class CategoryController extends Controller
             'color' => ['nullable', 'string', 'max:30'],
         ]);
 
-        $validated['slug'] = Str::slug($validated['name']);
+        $validated['slug'] = Category::uniqueSlug($validated['name'], $category->id);
         $validated['color'] = ($validated['color'] ?? null) ?: $category->color;
         $category->update($validated);
 

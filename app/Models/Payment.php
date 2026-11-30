@@ -70,7 +70,7 @@ class Payment extends Model
             $q->where('user_id', $user->id);
 
             if ($user->hasConfirmedEmail()) {
-                $q->orWhere('customer_email', $user->email);
+                $q->orWhereRaw('LOWER(customer_email) = ?', [mb_strtolower($user->email)]);
             }
         });
     }
@@ -103,7 +103,7 @@ class Payment extends Model
             default => '€',
         };
 
-        return $symbol . number_format($this->amount_cents / 100, 2, ',', '.');
+        return $symbol.number_format($this->amount_cents / 100, 2, ',', '.');
     }
 
     public function invoiceNumber(): string
@@ -137,6 +137,18 @@ class Payment extends Model
     public function isPaid(): bool
     {
         return $this->status === 'succeeded';
+    }
+
+    public function isSimulated(): bool
+    {
+        return $this->stripe_mode === 'simulator';
+    }
+
+    public function canBeRefundedBy(User $user): bool
+    {
+        return $user->isAdmin()
+            || $this->user_id === $user->id
+            || ($user->hasConfirmedEmail() && strcasecmp($this->customer_email, $user->email) === 0);
     }
 
     public function isRefundable(): bool

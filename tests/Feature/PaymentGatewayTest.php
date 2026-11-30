@@ -276,7 +276,7 @@ class PaymentGatewayTest extends TestCase
 
         $this->call('POST', route('webhooks.stripe'), [], [], [], [
             'CONTENT_TYPE' => 'application/json',
-            'HTTP_STRIPE_SIGNATURE' => 't=' . time() . ',v1=invalid_signature',
+            'HTTP_STRIPE_SIGNATURE' => 't='.time().',v1=invalid_signature',
         ], $payload)->assertStatus(400);
 
         // Valid HMAC-SHA256 signature succeeds

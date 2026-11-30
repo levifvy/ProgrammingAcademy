@@ -56,7 +56,7 @@ class Player extends Model
             return asset($this->image);
         }
 
-        return asset('storage/' . ltrim($this->image, '/'));
+        return asset('storage/'.ltrim($this->image, '/'));
     }
 
     public function initials(): string
@@ -95,7 +95,7 @@ class Player extends Model
 
         $addItem(
             $this->imageUrl(),
-            'Foto de perfil — ' . $this->full_name,
+            'Foto de perfil — '.$this->full_name,
             'Retrato de estudiante',
             'profile'
         );
@@ -105,7 +105,7 @@ class Player extends Model
         if ($linkedUser) {
             $addItem(
                 $linkedUser->avatarUrl(),
-                'Avatar de cuenta — ' . $linkedUser->name,
+                'Avatar de cuenta — '.$linkedUser->name,
                 'Avatar personal',
                 'avatar'
             );
@@ -115,7 +115,7 @@ class Player extends Model
                 $addItem(
                     $img->url(),
                     $img->title ?: $img->original_name,
-                    $img->formattedSize() . ' · ' . ($img->created_at?->format('d/m/Y') ?? ''),
+                    $img->formattedSize().' · '.($img->created_at?->format('d/m/Y') ?? ''),
                     'gallery'
                 );
             }

@@ -125,7 +125,7 @@ class UserMediaController extends Controller
         }
 
         $extension = pathinfo($userImage->path, PATHINFO_EXTENSION) ?: 'png';
-        $avatarPath = "avatars/{$user->id}/avatar-" . Str::uuid()->toString() . ".{$extension}";
+        $avatarPath = "avatars/{$user->id}/avatar-".Str::uuid()->toString().".{$extension}";
 
         $this->deleteLocalAvatarIfPresent($user);
         $disk->copy($userImage->path, $avatarPath);
@@ -148,7 +148,7 @@ class UserMediaController extends Controller
             'email' => $user->email,
             'age' => 24,
             'position' => 'student',
-            'nif' => 'TA-USR-' . $user->id,
+            'nif' => 'TA-USR-'.$user->id,
         ]);
     }
 }

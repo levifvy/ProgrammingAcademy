@@ -25,6 +25,8 @@ class AuthController extends Controller
 
     public function login(Request $request): RedirectResponse
     {
+        $this->lowercaseEmail($request);
+
         $credentials = $request->validate([
             'email' => ['required', 'string', 'email'],
             'password' => ['required', 'string'],
@@ -65,6 +67,8 @@ class AuthController extends Controller
 
     public function register(Request $request): RedirectResponse
     {
+        $this->lowercaseEmail($request);
+
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:120'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
@@ -73,7 +77,7 @@ class AuthController extends Controller
 
         $user = User::create([
             'name' => $validated['name'],
-            'email' => Str::lower($validated['email']),
+            'email' => $validated['email'],
             'password' => $validated['password'],
             'role' => 'student',
         ]);
