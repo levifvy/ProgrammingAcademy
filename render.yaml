@@ -53,6 +53,10 @@ services:
       # Los datos demo solo se cargan si la base de datos está vacía
       - key: RUN_SEEDERS
         value: "true"
+      # Sin correo real: los mensajes de contacto se guardan en la BD (panel de administración).
+      # El plan gratuito de Render bloquea los puertos SMTP 25, 465 y 587.
+      - key: MAIL_MAILER
+        value: log
       - key: STRIPE_MODE
         value: simulator
       - key: STRIPE_KEY

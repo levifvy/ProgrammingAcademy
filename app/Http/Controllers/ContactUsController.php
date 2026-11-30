@@ -29,7 +29,7 @@ class ContactUsController extends Controller
         try {
             Mail::to('contacto@tensoracademy.ai')->send(new ContactUsMailable($validated));
         } catch (\Throwable $e) {
-            Log::info('Contact message stored in DB; email delivery skipped in local environment.', [
+            Log::warning('Contact message stored in DB, but email delivery failed.', [
                 'error' => $e->getMessage(),
             ]);
         }
