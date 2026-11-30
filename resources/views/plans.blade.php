@@ -33,7 +33,7 @@
             </a>
         </div>
 
-        <div class="relative rounded-3xl border border-indigo-500/60 bg-gradient-to-b from-indigo-50 via-white to-white dark:from-indigo-950/60 dark:to-slate-900/90 p-8 flex flex-col shadow-2xl shadow-indigo-950/50">
+        <div class="relative rounded-3xl border border-indigo-500/60 bg-gradient-to-b from-indigo-50 via-white to-white dark:from-indigo-950/60 dark:via-indigo-950/40 dark:to-slate-900/90 p-8 flex flex-col shadow-2xl shadow-indigo-950/50">
             <span class="absolute -top-3 right-6 rounded-full bg-indigo-600 px-3 py-1 text-xs font-semibold text-white">{{ __('Ahorra 2 meses') }}</span>
             <span class="text-xs font-mono uppercase tracking-wider text-cyan-300">{{ __('Plan Anual Pro') }}</span>
             <div class="mt-4 flex items-baseline gap-1">
